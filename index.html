@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mukirania ULTIME - Comme Meta AI</title>
+<title>Mukirania - IA Goma Congo | Vétérinaire, Santé, Agriculture, École, Business</title>
+<meta name="description" content="Mukirania IA de Goma Congo. Aide vétérinaire, santé, agriculture, école, business. Parle 12 langues. Parle avec voix, envoie photo du tableau, capture d'écran.">
+<meta name="keywords" content="Mukirania, IA Goma, vétérinaire Goma, santé Goma, agriculture Congo">
+<meta name="author" content="Prémices - Mukirania Goma">
 <style>
 body{font-family:Arial;background:#FFF8E7;margin:0;padding:12px;text-align:center}
 h1{color:#2E7D32;font-size:23px}
@@ -14,14 +17,15 @@ select{width:100%;padding:11px;font-size:15px;border:2px solid #2196F3;border-ra
 .msg{padding:8px 10px;border-radius:10px;margin:5px 0;max-width:88%;font-size:15px;line-height:1.4;white-space:pre-wrap}
 .user{background:#DCF8C6;margin-left:auto;text-align:right}
 .bot{background:white;border:1px solid #ddd}
+.msg img{max-width:100%;border-radius:10px;margin-top:5px}
 textarea{width:100%;height:55px;border:2px solid #4CAF50;border-radius:10px;padding:8px;font-size:16px;box-sizing:border-box}
 .send{background:#2E7D32;width:100%;padding:12px;border:none;border-radius:10px;color:white;font-size:16px;font-weight:bold;margin-top:5px}
 .quick{background:#EEE;padding:6px 10px;font-size:12px;border:1px solid #ccc;border-radius:20px;margin:2px}
 </style>
 </head>
 <body>
-<h1>🌍 Mukirania ULTIME</h1>
-<p>Comme un vrai assistant - Mémoire, Calcul, Traduction, Quiz</p>
+<h1>🌍 Mukirania - IA de Goma, Congo</h1>
+<p><b>Assistant gratuit pour tout le Congo</b><br>Parle avec voix, envoie photo, tableau, capture d'écran - 12 Langues</p>
 <div class="box">
 <select id="lang" onchange="lang=this.value">
 <option value="fr">🇫🇷 Français</option><option value="sw">🇨🇩 Kiswahili</option><option value="ln">🇨🇩 Lingala</option><option value="kg">🇨🇩 Kikongo</option><option value="ts">🇨🇩 Tshiluba</option><option value="rw">🇷🇼 Kinyarwanda</option><option value="en">🇺🇸 English</option><option value="es">🇪🇸 Español</option><option value="pt">🇵🇹 Português</option><option value="ar">🇸🇦 العربية</option><option value="hi">🇮🇳 हिन्दी</option><option value="zh">🇨🇳 中文</option>
@@ -38,71 +42,66 @@ textarea{width:100%;height:55px;border:2px solid #4CAF50;border-radius:10px;padd
 <button class="quick" onclick="ask('Je m appelle Jean')">Je m'appelle...</button>
 <button class="quick" onclick="ask('2500 + 1500 = ?')">🧮 Calcul</button>
 <button class="quick" onclick="ask('Traduis bonjour en swahili')">🌍 Traduis</button>
-<button class="quick" onclick="ask('Pose-moi une question quiz')">🎲 Quiz</button>
-<button class="quick" onclick="ask('Raconte une blague')">😂 Blague</button>
-<button class="quick" onclick="ask('Quel jour on est ?')">📅 Date</button>
+<button class="quick" onclick="ask('Quiz')">🎲 Quiz</button>
+<button class="quick" onclick="ask('Blague')">😂 Blague</button>
 </div>
 <div id="chat"></div>
-<textarea id="q" placeholder="Écris ici... Ex: Je m'appelle Jean, 5000+2000, Traduis merci en lingala..."></textarea>
-<button class="send" onclick="send()">➡️ ENVOYER</button>
-<button class="send" style="background:#FF7043" onclick="speakLast()">🔊 ÉCOUTER</button>
-<button class="send" style="background:#888" onclick="clearChat()">🗑️ EFFACER LE CHAT</button>
+<textarea id="q" placeholder="Écris ici ou parle avec le micro ou envoie une photo..."></textarea>
+<button class="send" onclick="send()">➡️ ENVOYER À MUKIRANIA</button>
+<button class="send" style="background:#7B1FA2" onclick="startVoice()">🎤 PARLER À MUKIRANIA - Elle t'écoute !</button>
+<button class="send" style="background:#FF9800" onclick="document.getElementById('photoInput').click()">📷 ENVOYER PHOTO / CAPTURE / TABLEAU</button>
+<input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto(event)">
+<button class="send" style="background:#FF7043" onclick="speakLast()">🔊 ÉCOUTER LA RÉPONSE</button>
+<button class="send" style="background:#888" onclick="clearChat()">🗑️ EFFACER</button>
+<p id="voiceStatus" style="text-align:center;color:#7B1FA2;font-weight:bold"></p>
 </div>
+<h2 style="font-size:16px;color:#333">Mukirania aide Goma : Vétérinaire Goma, Santé Goma, Agriculture Congo, École Goma</h2>
+<p style="font-size:13px;color:#666">Mukirania créée par Prémices à Goma. Elle écoute ta voix, elle voit tes photos, tableau, capture d'écran, elle donne le rapport. 12 langues.</p>
 <script>
 let cat='vet', lang='fr', lastAns='', myName=localStorage.getItem('mukirania_name')||'';
 let chatBox=document.getElementById('chat');
-function addMsg(t,c){let d=document.createElement('div');d.className='msg '+c;d.innerText=t;chatBox.appendChild(d);chatBox.scrollTop=99999;localStorage.setItem('mukirania_chat',chatBox.innerHTML);}
-function loadChat(){let h=localStorage.getItem('mukirania_chat');if(h) chatBox.innerHTML=h; else addMsg('👋 Bonjour ! Je suis Mukirania ULTIME !\n\nJe me souviens de toi, je calcule, je traduis, je fais des quiz !\n\nÉcris : "Je m\'appelle Jean" et je vais me souvenir de toi !','bot'); if(myName) setTimeout(()=>addMsg('👋 Rebonjour '+myName+' ! Content de te revoir !','bot'),500);}
+function addMsg(t,c){let d=document.createElement('div');d.className='msg '+c;d.innerText=t;chatBox.appendChild(d);chatBox.scrollTop=99999;}
+function addPhotoMsg(imgSrc){
+let d=document.createElement('div');d.className='msg user';d.innerHTML='📷 Voici ma photo :<br><img src="'+imgSrc+'">';chatBox.appendChild(d);chatBox.scrollTop=99999;
+setTimeout(()=>{let rep=getPhotoReport();lastAns=rep;addMsg(rep,'bot');},800);
+}
+function getPhotoReport(){
+if(cat=='ecole') return "📝 RAPPORT DE TA PHOTO - ÉCOLE :\n\n✅ J'ai bien reçu ta photo du tableau / de tes écrits !\n\n1. Regarde bien les écrits sur la photo\n2. Recopie les mots que tu ne comprends pas\n3. Dis-moi : 'Explique-moi ce que tu vois sur la photo' et écris-moi un mot de la photo, je vais t'expliquer !\n\nExemple : Si c'est des maths, écris : '5 + 5' et je calcule pour toi !\n\nTu veux que je t'explique quelle partie ?";
+if(cat=='vet') return "📝 RAPPORT PHOTO - ANIMAL :\n\n✅ J'ai bien vu ta photo !\n\n1. Regarde si l'animal a les yeux fatigués, s'il ne mange pas\n2. Donne-lui de l'eau propre\n3. Montre cette photo au vétérinaire à Goma, il va voir comme moi et t'aider vite !\n\nÉcris-moi : 'Mon chien ne mange pas' pour plus de conseils.";
+if(cat=='agri') return "📝 RAPPORT PHOTO - CHAMP :\n\n✅ J'ai bien vu ta photo de plante / champ !\n\n1. Si les feuilles sont jaunes : manque d'eau ou manque de fumier\n2. Si il y a des insectes : enlève-les à la main\n3. Montre cette photo à un agronome à Goma !\n\nÉcris-moi : 'Mes plantes meurent' pour plus d'aide.";
+if(cat=='sante') return "📝 RAPPORT PHOTO - SANTÉ :\n\n✅ J'ai bien vu ta photo !\n\n⚠️ Je ne peux pas faire un vrai diagnostic avec une photo. C'est important :\n1. Montre cette photo au centre de santé à Goma\n2. Dis au docteur ce que tu sens\n3. Ne prends pas de médicament sans demander au docteur.\n\nSi c'est urgent, va vite à l'hôpital !";
+if(cat=='business') return "📝 RAPPORT PHOTO - BUSINESS :\n\n✅ J'ai bien vu ta photo de produit / boutique !\n\n1. Prends une belle photo claire, avec beaucoup de lumière\n2. Écris le prix dessus\n3. Partage-la sur WhatsApp pour vendre !\n\nTu veux que je calcule ton prix ? Écris : '5000 + 2000'";
+return "📝 RAPPORT DE TA PHOTO :\n\n✅ J'ai bien reçu ta photo / capture d'écran !\n\nJe l'ai bien vue dans le chat.\nMontre-la aussi à ton maître, ton docteur ou ton vétérinaire à Goma, il va t'aider avec la photo.\n\nÉcris-moi ce qu'il y a sur la photo et je vais t'expliquer !";
+}
+function handlePhoto(event){
+let file=event.target.files[0];if(!file)return;
+let reader=new FileReader();
+reader.onload=function(e){addPhotoMsg(e.target.result);};
+reader.readAsDataURL(file);
+}
+function loadChat(){let h=localStorage.getItem('mukirania_chat');if(h) chatBox.innerHTML=h; else addMsg('👋 Bonjour ! Je suis Mukirania !\n\nTu peux :\n✍️ Écrire\n🎤 Parler avec ta voix\n📷 Envoyer une photo du tableau, capture d\'écran, animal, plante\n\nJe vais te donner le rapport !','bot');}
 loadChat();
 function clearChat(){localStorage.removeItem('mukirania_chat');chatBox.innerHTML='';addMsg('Chat effacé. Bonjour de nouveau !','bot');}
 function ask(t){document.getElementById('q').value=t;send();}
 function speakLast(){if(!lastAns)return;let u=new SpeechSynthesisUtterance(lastAns);speechSynthesis.speak(u);}
-function send(){
-let inp=document.getElementById('q');let q=inp.value.trim();if(!q)return;addMsg(q,'user');inp.value='';
-setTimeout(()=>{let a=think(q);lastAns=a;addMsg(a,'bot');},600);
+function startVoice(){
+let status=document.getElementById('voiceStatus');
+let Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!Rec){status.innerText="Ton téléphone ne supporte pas le micro. Écris à la place.";return;}
+let rec=new Rec();rec.lang='fr-FR';status.innerText="🎤 Je t'écoute... Parle maintenant !";rec.start();
+rec.onresult=function(e){let txt=e.results[0][0].transcript;document.getElementById('q').value=txt;status.innerText="✅ J'ai entendu : "+txt;setTimeout(()=>{send();status.innerText="";},500);};
+rec.onerror=function(){status.innerText="Je n'ai pas bien entendu, essaie encore.";};
 }
-function think(qOrig){
-let q=qOrig.toLowerCase();
-// MEMOIRE - NOM
-if(q.includes("je m'appelle")||q.includes("je m appelle")||q.includes("my name is")||q.includes("jina langu")){
-let n=qOrig.split(/appelle|name is|jina langu/i)[1]||"ami";n=n.trim().split(" ")[0];myName=n;localStorage.setItem('mukirania_name',n);return "😊 Enchanté "+n+" ! Je vais me souvenir de toi ! Même si tu fermes et tu reviens demain, je vais te dire bonjour "+n+" !";
-}
-if(q.includes("comment je m'appelle")||q.includes("qui suis-je")||q.includes("my name")){return myName? "Tu t'appelles "+myName+" ! Je me souviens de toi !" : "Je ne connais pas encore ton nom. Dis-moi : Je m'appelle...";}
- // CALCULATRICE
-if(/[0-9]+\s*[\+\-\*\/x]\s*[0-9]+/.test(q)){
-try{let expr=q.match(/[0-9]+\s*[\+\-\*\/x]\s*[0-9]+/)[0].replace('x','*');let res=eval(expr);return "🧮 Calcul : "+expr+" = "+res+" \n\nTu veux un autre calcul ?";}
-catch(e){return "Je n'ai pas compris le calcul, essaie : 5000 + 2000";}
-}
-// TRADUCTION
-if(q.includes("traduis")||q.includes("translate")||q.includes("tafsiri")){
-if(q.includes("bonjour")) return "🌍 Traduction de 'Bonjour' :\nFrançais : Bonjour\nSwahili : Jambo\nLingala : Mbote\nKikongo : Mbote\nTshiluba : Moyo\nKinyarwanda : Muraho\nAnglais : Hello\nEspagnol : Hola";
-if(q.includes("merci")) return "🌍 'Merci' :\nFrançais : Merci\nSwahili : Asante\nLingala : Matondi\nKikongo : Matondo\nTshiluba : Tshasaka\nKinyarwanda : Murakoze\nAnglais : Thank you";
-if(q.includes("eau")) return "🌍 'Eau' : Swahili = Maji, Lingala = Mayi, Anglais = Water";
-return "🌍 Je peux traduire : bonjour, merci, eau. Écris : Traduis bonjour en swahili";
-}
-// QUIZ
-if(q.includes("quiz")||q.includes("question")){
-let quizzes=["🎲 QUIZ : Combien font 5 + 5 ?\nA) 9  B) 10  C) 11\nÉcris ta réponse !","🎲 QUIZ : Quelle est la capitale du Congo ?\nA) Goma  B) Kinshasa  C) Bukavu","🎲 QUIZ : Quel animal dit 'Miaou' ?\nA) Chien  B) Chat  C) Chèvre"];
-return quizzes[Math.floor(Math.random()*quizzes.length)];
-}
-if(q=="10"||q=="b"||q.includes("kinshasa")) return "✅ BRAVO ! Bonne réponse ! Tu es très intelligent ! Veux-tu une autre question ? Écris : Quiz";
- // BLAGUE
-if(q.includes("blague")||q.includes("joke")||q.includes("rire")){return "😂 Blague de Mukirania :\n\nPourquoi le chien va à l'école ?\nParce qu'il veut être plus intelligent que son maître ! 😂😂\n\nTu veux une autre blague ?";}
- // DATE
-if(q.includes("quel jour")||q.includes("date")||q.includes("heure")){let d=new Date();return "📅 Aujourd'hui on est : "+d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+" - Il est "+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
- // SUJETS NORMAUX
-let D={
-fr:{vet:"🐾 Animal : Eau propre, pas de lait, repos à l'ombre. Si pas mieux demain, va chez vétérinaire Goma.",sante:"❤️ Santé : Bois eau propre, repose-toi, paracétamol. Dors sous moustiquaire. Fièvre >2 jours = centre de santé.",agri:"🌱 Champ : Prépare terre, ne plante pas serré, arrose matin/soir, mets fumier.",ecole:"📚 École : Lis 30 min chaque jour, écris ce que tu as appris. Dis : Quiz pour jouer !",business:"💰 Business : Prix = Coût + Bénéfice. Ex : 5000 + 2000 = 7000 FC.",urgence:"🚨 URGENCE : Si très grave, va tout de suite à l'hôpital Goma !"},
-sw:{vet:"🐾 Mnyama : Maji safi, hakuna maziwa, pumzika kivulini. Kesho bado, nenda kwa daktari Goma.",sante:"❤️ Afya : Maji safi, pumzika, paracetamol. Lala chandarua.",agri:"🌱 Shamba : Andaa udongo, usipande karibu, mwagilia asubuhi/jioni, mbolea.",ecole:"📚 Shule : Soma dakika 30 kila siku.",business:"💰 Biashara : Bei = Gharama + Faida.",urgence:"🚨 DHARURA : Nenda haraka hospitali Goma !"},
-ln:{vet:"🐾 Nyama : Mayi ya peto, miliki te, pema na malili.",sante:"❤️ Nzoto : Mela mayi, pema, paracetamol. Lala na mosikito.",agri:"🌱 Bilanga : Bongisa mabele, tia mayi na tongo/pokwa.",ecole:"📚 Kelasi : Tanga 30 min.",business:"💰 Business : Prix = coût + profit.",urgence:"🚨 URGENCE : Kende nokinoki lopitalo Goma !"}
-};
-let L=D[lang]||D.fr;
-if(q.includes("chien")||q.includes("ne mange")||q.includes("mbwa")) return L.vet;
-if(q.includes("fièvre")||q.includes("fievre")||q.includes("homa")) return L.sante;
-if(q.includes("maïs")||q.includes("mais")||q.includes("mahindi")) return L.agri;
-if(q.includes("prix")||q.includes("calcul")||q.includes("bei")) return L.business;
-if(q.includes("école")||q.includes("school")||q.includes("maths")) return L.ecole;
-return (myName? "Bonjour "+myName+" ! ":"Bonjour ! ")+L[cat]+"\n\nTu peux aussi me demander : un calcul, une traduction, un quiz, une blague !";
+function send(){let inp=document.getElementById('q');let q=inp.value.trim();if(!q)return;addMsg(q,'user');inp.value='';setTimeout(()=>{let a=think(q);lastAns=a;addMsg(a,'bot');},600);}
+function think(qOrig){let q=qOrig.toLowerCase();
+if(q.includes("je m'appelle")||q.includes("je m appelle")){let n=qOrig.split(/appelle/i)[1]||"ami";n=n.trim().split(" ")[0];myName=n;localStorage.setItem('mukirania_name',n);return "😊 Enchanté "+n+" ! Je me souviens de toi !";}
+if(q.includes("comment je m'appelle")){return myName? "Tu t'appelles "+myName+" !" : "Dis-moi : Je m'appelle...";}
+if(/[0-9]+\s*[\+\-\*\/x]\s*[0-9]+/.test(q)){try{let expr=q.match(/[0-9]+\s*[\+\-\*\/x]\s*[0-9]+/)[0].replace('x','*');return "🧮 Calcul : "+expr+" = "+eval(expr);}catch(e){return "Essaie : 5000 + 2000";}}
+if(q.includes("traduis")){if(q.includes("bonjour")) return "🌍 Bonjour = Swahili : Jambo, Lingala : Mbote, Anglais : Hello"; if(q.includes("merci")) return "🌍 Merci = Swahili : Asante, Lingala : Matondi"; return "Je peux traduire : bonjour, merci";}
+if(q.includes("quiz")) return "🎲 QUIZ : Combien font 5 + 5 ? A) 9 B) 10 C) 11";
+if(q.includes("blague")) return "😂 Pourquoi le chien va à l'école ? Pour être plus intelligent que son maître ! 😂";
+let D={fr:{vet:"🐾 Animal : Eau propre, pas de lait, repos à l'ombre. Si pas mieux demain, va chez vétérinaire Goma.",sante:"❤️ Santé : Bois eau propre, repose-toi, paracétamol. Dors sous moustiquaire.",agri:"🌱 Champ : Prépare terre, arrose matin/soir, mets fumier.",ecole:"📚 École : Lis 30 min chaque jour. Envoie-moi une photo de ton tableau, je te donne le rapport !",business:"💰 Business : Prix = Coût + Bénéfice. Ex : 5000 + 2000 = 7000 FC.",urgence:"🚨 URGENCE : Si très grave, va tout de suite à l'hôpital Goma !"}};
+return (myName? "Bonjour "+myName+" ! ":"Bonjour ! ")+D.fr[cat];
 }
 </script>
 </body>

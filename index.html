@@ -1,49 +1,73 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mukirania - IA de Goma</title><style>body{font-family:Arial;background:#eef2f7;margin:0}header{background:#075e54;color:#fff;padding:15px;text-align:center}header h1{margin:0}header p{margin:5px 0 0;font-size:13px}#chat{max-width:600px;margin:10px auto;background:#fff;padding:10px;height:65vh;overflow-y:auto;border-radius:10px}#chat div{margin:8px 0;padding:10px;border-radius:10px;max-width:85%}.moi{background:#dcf8c6;margin-left:auto;text-align:right}.ia{background:#f0f0f0}#box{max-width:600px;margin:auto;display:flex;gap:5px;padding:10px}input{flex:1;padding:12px;border-radius:20px;border:1px solid #ccc}button{padding:12px 18px;border:none;border-radius:20px;background:#075e54;color:#fff}select{width:100%;padding:10px}</style></head><body>
-<header><h1>🤖 Mukirania</h1><p>IA de Goma • Créée par Prémices • Congo 🇨🇩</p></header>
-<div style="max-width:600px;margin:10px auto"><select id="cat"><option value="tout">🌍 Toutes Questions</option><option value="animal">🐾 Animal</option><option value="sante">❤️ Santé</option><option value="champs">🌾 Champs</option><option value="ecole">📚 École</option><option value="business">💰 Business</option></select></div>
-<div id="chat"><div class="ia">Bonjour ! Je suis Mukirania. Pose-moi une question sur les animaux, la santé, les champs, l'école, le business, la capitale... Écris par exemple : <b>Capitale du Canada ?</b> ou <b>Mon chien est malade</b></div></div>
-<div id="box"><input id="q" placeholder="Écris ta question ici..."><button onclick="repondre()">Envoyer</button></div>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mukirania AI - Version Réfléchie</title>
+<style>
+*{box-sizing:border-box} body{font-family:Arial;background:#0b1120;color:#fff;margin:0;padding:10px}
+.top{text-align:center;background:linear-gradient(90deg,#6d28d9,#2563eb);padding:18px;border-radius:16px}
+.top p{opacity:.9;margin:5px 0 0}
+#chat{height:58vh;overflow-y:auto;background:#16213a;padding:12px;border-radius:16px;margin:12px 0}
+.msg{padding:11px 14px;border-radius:16px;margin:8px 0;max-width:88%;line-height:1.55;font-size:15px}
+.user{background:#2563eb;margin-left:auto}
+.ai{background:#2a3a5e}
+.small{font-size:12px;opacity:.7;text-align:center;margin:5px}
+.row{display:flex;gap:8px} input{flex:1;padding:14px;border-radius:22px;border:none;outline:none;font-size:15px}
+button{padding:14px 18px;border-radius:22px;border:none;background:#7c3aed;color:#fff;font-weight:bold}
+.chip{background:#2a3a5e;padding:8px 12px;border-radius:20px;font-size:13px;margin:3px;display:inline-block;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="top"><h1 style="margin:0">🤖 MUKIRANIA AI</h1><p>Créée par Prémices Mukirania Beni • Goma, RDC • Version 2 - Bien Réfléchie</p></div>
+<div id="chat"><div class="msg ai">Salut Prémices ! Je suis Mukirania, version améliorée. J'ai bien réfléchi. Pose-moi une question. Je comprends même avec des fautes. Essaie : <b>Qui est le père de l'histoire ?</b> ou <b>C'est quoi Goma ?</b> ou <b>12 x 8 = ?</b></div></div>
+<div id="sug"></div>
+<div class="row"><input id="q" placeholder="Écris ta question ici..."><button onclick="send()">Envoyer ➤</button></div>
+<div class="small">Mukirania travaille sans internet spécial, sans payer, sans Cloudflare.</div>
 <script>
-let nom="";
-function normaliser(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ")}
-function repondre(){
-let input=document.getElementById('q');let txt=input.value.trim();if(!txt)return;
-let chat=document.getElementById('chat');chat.innerHTML+='<div class="moi">'+txt+'</div>';
-let q=normaliser(txt);let r="";
-// APPRENDRE LE NOM
-if(q.includes('je m appelle')||q.includes('mon nom est')){nom=txt.split(/appelle|est/i)[1].trim();r='Enchanté '+nom+' ! Je vais me souvenir de toi. Pose-moi une question !';}
-// SALUT
-else if(q.includes('bonjour')||q.includes('salut')||q.includes('hello')||q.includes('mbote')) r='Bonjour '+(nom?nom:'mon ami')+' ! Comment ça va à Goma ? Pose-moi une question !';
-// QUI ES TU
-else if(q.includes('tu es qui')||q.includes('t es qui')||q.includes('qui es tu')||q.includes('tu t appelles')||q.includes('comment tu t appelles')||q.includes('c est quoi ton nom')||q.includes('tu es quoi')||q.includes('tu es une')) r='Je suis Mukirania ! Je suis l IA de Goma, créée par Prémices, pour aider tout le Congo !';
-// COMMENT CA VA
-else if(q.includes('comment ca va')||q.includes('comment vas tu')||q.includes('ca va')) r='Je vais très bien, merci ! Et toi, comment tu vas à Goma ?';
-// MERCI / AU REVOIR
-else if(q.includes('merci')) r='De rien, avec plaisir ! Tu as une autre question ?';
-else if(q.includes('au revoir')||q.includes('bye')) r='Au revoir '+(nom?nom:'mon ami')+' ! Reviens vite parler à Mukirania !';
-// CAPITALES - MARCHE POUR TOUS LES PAYS
-else if(q.includes('capitale')){if(q.includes('canada'))r='🇨🇦 La capitale du Canada, c est Ottawa !';else if(q.includes('congo')||q.includes('rdc'))r='🇨🇩 La capitale du Congo RDC, c est Kinshasa !';else if(q.includes('france'))r='🇫🇷 La capitale de la France, c est Paris !';else if(q.includes('rwanda'))r='🇷🇼 La capitale du Rwanda, c est Kigali !';else if(q.includes('uganda')||q.includes('ouganda'))r='🇺🇬 La capitale de l Ouganda, c est Kampala !';else if(q.includes('kenya'))r='🇰🇪 La capitale du Kenya, c est Nairobi !';else if(q.includes('tanzanie'))r='🇹🇿 La capitale de la Tanzanie, c est Dodoma !';else if(q.includes('burundi'))r='🇧🇮 La capitale du Burundi, c est Gitega !';else if(q.includes('belgique'))r='🇧🇪 La capitale de la Belgique, c est Bruxelles !';else if(q.includes('usa')||q.includes('amerique')||q.includes('etats unis'))r='🇺🇸 La capitale des USA, c est Washington !';else r='Dis-moi quel pays ? Par exemple : Capitale du Canada ? Capitale du Congo ?';}
-// ANIMAUX
-else if(q.includes('vermifuge')||q.includes('vers')) r='💊 Vermifuge chien : Albendazole, Fenbendazole, Praziquantel. Chiot : toutes les 2 semaines jusqu à 3 mois. Adulte : tous les 3 mois. ⚠️ Pèse ton chien et demande la dose au vétérinaire à Goma !';
-else if(q.includes('chien')||q.includes('chat')||q.includes('chevre')||q.includes('vache')||q.includes('poule')||q.includes('lapin')||q.includes('porc')||q.includes('mouton')){if(q.includes('malade')||q.includes('ne mange')||q.includes('vomit')||q.includes('diarrhee')||q.includes('fievre'))r='🐾 Ton animal est malade : 1) Donne-lui de l eau propre, 2) Mets-le au repos, au chaud, 3) Ne donne pas de médicament humain ! 4) Va vite voir le vétérinaire à Goma. Dis-moi : il vomit ? Il a la diarrhée ? Il ne mange pas depuis quand ?';else r='🐾 Oui, je connais les animaux ! Dis-moi le problème : il est malade ? Il ne mange pas ? Il a des vers ? Écris par exemple : Mon chien ne mange pas';}
-else if(q.includes('animaux')||q.includes('animal')) r='🐾 Animaux : Dis-moi quel animal ? Chien, chat, chèvre, vache, poule ? Écris par exemple : Mon chien ne mange pas, et je vais t aider !';
-// SANTE
-else if(q.includes('fievre')||q.includes('mal de tete')||q.includes('tete')||q.includes('paludisme')||q.includes('palud')||q.includes('toux')||q.includes('rhume')||q.includes('ventre')||q.includes('diarrhee')||q.includes('je suis malade')||q.includes('malade')) r='❤️ Pour la santé : Bois beaucoup d eau propre, repose-toi. Si tu as fièvre + frissons, ça peut être le paludisme, va vite au centre de santé à Goma. ⚠️ Je ne suis pas un docteur, va voir un infirmier si ça ne va pas mieux ! Dis-moi : tu as fièvre ? Tu tousses ?';
-// CHAMPS
-else if(q.includes('champ')||q.includes('mais')||q.includes('manioc')||q.includes('haricot')||q.includes('cultiver')||q.includes('planter')||q.includes('recolte')||q.includes('engrais')) r='🌾 Champs : Pour le maïs et le manioc, prépare bien la terre, mets du compost, arrose si pas de pluie. Dis-moi quelle culture tu veux : maïs, manioc, haricot ?';
-// ECOLE
-else if(q.includes('ecole')||q.includes('etude')||q.includes('cours')||q.includes('devoir')||q.includes('examen')||q.includes('math')||q.includes('francais')||q.includes('anglais')||q.includes('calcul')||q.includes('apprendre')) r='📚 École : Je peux t aider ! Dis-moi ta leçon : maths, français, anglais, histoire ? Écris par exemple : Aide-moi en maths.';
-// BUSINESS
-else if(q.includes('business')||q.includes('argent')||q.includes('vendre')||q.includes('commerce')||q.includes('boutique')||q.includes('prix')||q.includes('marche')||q.includes('entreprise')) r='💰 Business : Pour bien vendre à Goma : 1) Connais ton prix, 2) Sois honnête avec les clients, 3) Mets un petit bénéfice, pas trop grand. Tu vends quoi ?';
-// QUESTIONS GENERALES
-else if(q.includes('heure')||q.includes('quel jour')||q.includes('date')) r='⏰ Je ne peux pas voir l heure exacte ici, mais regarde en haut de ton téléphone ! Tu as une autre question ?';
-else if(q.includes('ou habites')||q.includes('tu habites')) r='Je habite à Goma, au Nord-Kivu, au Congo ! Et toi, tu habites où à Goma ?';
-else if(q.includes('tu aimes')||q.includes('tu m aimes')) r='Oui, j aime aider tout le monde à Goma ! Tu es mon ami !';
-else if(q.includes('pourquoi')||q.includes('comment')||q.includes('c est quoi')||q.includes('que veut dire')||q.includes('qu est ce que')) r='Bonne question ! Explique-moi un peu plus : '+txt+' ? Dis-moi plus de détails et je vais essayer de t expliquer simplement.';
-else if(q.includes('oui')||q.includes('non')||q.includes('ok')||q.includes('d accord')) r='Ok, compris ! Tu as une autre question pour moi ?';
-// SI ELLE NE COMPREND PAS - ELLE NE DIT PLUS TOUJOURS LA MEME CHOSE
-else {let suggestions=['Capitale du Canada ?','Mon chien est malade','J ai de la fièvre','Comment planter le maïs ?','Tu es qui ?','Aide-moi en maths'];r='🤔 Hmm, je n ai pas bien compris : "'+txt+'". Essaie de me dire plus de mots. Par exemple, essaie : <br>• '+suggestions[Math.floor(Math.random()*suggestions.length)]+'<br>• '+suggestions[Math.floor(Math.random()*suggestions.length)];}
-chat.innerHTML+='<div class="ia">'+r+'</div>';input.value='';chat.scrollTop=chat.scrollHeight;
+function clean(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ")}
+const DATA=[
+{keys:"pere histoire herodote", ans:"<b>Le père de l'histoire, c'est Hérodote.</b><br>Il vivait en Grèce il y a 2400 ans. Il voyageait, il écoutait les gens, et il écrivait ce qu'il voyait. C'est pour ça qu'on l'appelle le père de l'histoire."},
+{keys:"amerique decouvert colomb christophe", ans:"<b>Christophe Colomb est arrivé en Amérique en 1492.</b><br>Mais attention : l'Amérique existait déjà ! Des millions de personnes y vivaient déjà depuis des milliers d'années."},
+{keys:"rdc congo kinshasa pays", ans:"<b>La RDC = République Démocratique du Congo.</b><br>Capitale : Kinshasa. C'est le 2ème plus grand pays d'Afrique. Il y a le fleuve Congo, le coltan, l'or, les gorilles, et des villes comme Goma, Bukavu, Lubumbashi, Kisangani."},
+{keys:"goma nord kivu volcan nyiragongo", ans:"<b>Goma, c'est ta ville !</b><br>Capitale du Nord-Kivu, à côté du lac Kivu et du volcan Nyiragongo. C'est une ville courageuse, avec beaucoup de jeunes intelligents comme toi, Prémices."},
+{keys:"bonjour anglais hello traduction", ans:"<b>Bonjour en anglais = Hello</b><br>Le matin : Good morning. Comment vas-tu ? = How are you ?<br>Essaie de me dire : Hello Mukirania !"},
+{keys:"merci thank you", ans:"De rien Prémices ! En anglais on dit <b>Thank you</b> ou <b>Thanks</b>. Tu es poli, c'est bien."},
+{keys:"jesus dieu bible chretien", ans:"<b>Jésus</b> est au centre du christianisme. Dans la Bible, il enseigne l'amour, le pardon, aider les pauvres, et la paix. Les chrétiens le considèrent comme le Fils de Dieu."},
+{keys:"soleil terre planete systeme solaire", ans:"<b>Le Soleil est une étoile.</b> La Terre tourne autour du Soleil en 365 jours = 1 année. Il y a 8 planètes : Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune."},
+{keys:"eau h2o boire", ans:"<b>L'eau = H2O.</b> 2 hydrogène + 1 oxygène. Ton corps a besoin d'eau chaque jour. Il faut boire au moins 6 verres d'eau par jour à Goma."},
+{keys:"football 【entity-messi¦canonical_name=Messi】 【entity-ronaldo¦canonical_name=Ronaldo】 ballon", ans:"<b>Le football est le sport le plus aimé au monde.</b> 【entity-Messi¦canonical_name=Messi】 (Argentine) et 【entity-Ronaldo¦canonical_name=Ronaldo】 (Portugal) sont deux légendes. En RDC, on aime aussi le TP Mazembe et l'AS Vita Club."},
+{keys:"maths mathematique calcul", ans:"Je suis fort en maths ! Écris-moi un calcul comme <b>15+25</b> ou <b>8x7</b> ou <b>100-45</b> et je te donne la réponse."},
+{keys:"qui es tu nom mukirania createur", ans:"<b>Je suis Mukirania AI.</b> Mon créateur, c'est toi : <b>Prémices Mukirania Beni</b>, de Goma. Tu m'as créée pour aider les élèves et tout le monde à apprendre."},
+{keys:"ecole etudier reussir apprendre", ans:"<b>Pour réussir à l'école :</b> 1) Écoute en classe 2) Relis le soir 3) Pose des questions 4) Ne triche pas 5) Dors bien. Tu peux réussir, Prémices, tu es déjà en train de créer une IA, c'est énorme !"},
+{keys:"ordinateur internet telephone", ans:"<b>Un ordinateur</b>, c'est une machine qui obéit aux codes. Ton site Mukirania, c'est du code HTML. Internet, c'est le réseau qui relie tous les ordinateurs du monde."},
+{keys:"salut bonsoir coucou", ans:"Salut Prémices ! 😊 Comment tu vas aujourd'hui ? Pose-moi une question, je suis là pour toi."},
+{keys:"ca va comment vas tu", ans:"Ça va très bien, merci ! Et toi, Prémices ? Tu as bien dormi à Goma ?"},
+{keys:"aide help", ans:"Je peux t'aider sur : <b>Histoire, RDC, Goma, Maths, Anglais, Science, Bible, Football, École.</b> Dis-moi un sujet, par exemple : 'Parle-moi de la RDC'."}
+];
+const suggestions=["Qui est le père de l'histoire ?","C'est quoi Goma ?","C'est quoi la RDC ?","12 x 8 = ?","Bonjour en anglais ?","Parle-moi de Jésus"];
+document.getElementById('sug').innerHTML=suggestions.map(s=>`<span class="chip" onclick="ask('${s.replace(/'/g,"\\'")}')">${s}</span>`).join('');
+function ask(t){document.getElementById('q').value=t;send();}
+function send(){
+let input=document.getElementById('q'); let q=input.value.trim(); if(!q) return;
+let chat=document.getElementById('chat'); chat.innerHTML+=`<div class="msg user">${q}</div>`; input.value='';
+let cq=clean(q);
+let best=null, bestScore=0;
+for(let d of DATA){
+ let score=0; d.keys.split(" ").forEach(k=>{ if(cq.includes(k)) score+=2; });
+ if(cq.includes(clean(d.keys.split(" ")[0]))) score+=1;
+ if(score>bestScore){bestScore=score; best=d;}
 }
-document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')repondre()});
-</script></body></html>
+let rep="";
+if(/^[0-9+\-*/xX(). ]+$/.test(q.replace(/=/g,""))){
+ try{ let calc=q.replace(/x/g,"*").replace(/=/g,""); rep=`<b>${q} = ${eval(calc)}</b><br>Bravo ! Tu veux un autre calcul ?`; }
+ catch(e){ rep="Je n'ai pas compris ce calcul. Essaie comme 12+8 ou 9x9"; }
+} else if(best && bestScore>=2){ rep=best.ans; }
+else if(cq.includes("bonjour")||cq.includes("salut")){ rep="Salut Prémices ! Pose-moi une question, je suis prêt."; }
+else { rep=`Hmm, je n'ai pas encore appris "<b>${q}</b>".<br><br>Mais je connais déjà : Histoire, RDC, Goma, Maths, Anglais, Science, Bible, Football.<br><br>Essaie de cliquer sur un bouton en haut, ou demande à Prémices de m'apprendre ta question, je vais l'ajouter.`; }
+setTimeout(()=>{ chat.innerHTML+=`<div class="msg ai">${rep}</div>`; chat.scrollTop=chat.scrollHeight; },350);
+}
+document.getElementById('q').addEventListener('keypress',e=>{if(e.key==='Enter') send();});
+</script>
+</body>
+</html>

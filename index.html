@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mukirania AI - Prof Toutes Langues</title>
+<title>Mukirania AI - Répond Dans Ta Langue</title>
 <style>
 *{box-sizing:border-box} body{font-family:Arial;background:#0b1120;color:#fff;margin:0;padding:10px}
 .top{text-align:center;background:linear-gradient(90deg,#6d28d9,#2563eb);padding:18px;border-radius:16px}
@@ -17,62 +17,47 @@ button{padding:14px 18px;border-radius:22px;border:none;background:#7c3aed;color
 </style>
 </head>
 <body>
-<div class="top"><h1 style="margin:0">🤖 MUKIRANIA AI</h1><p>Par Prémices Mukirania Beni • Goma • Prof de TOUTES les Langues</p></div>
-<div id="chat"><div class="msg ai">Salut ! / Mbote ! / Jambo ! / Hello ! / Muraho ! / Hola !<br>Je suis prof de <b>Français, Anglais, Lingala, Swahili, Kinyarwanda, Espagnol</b>.<br>Essaie : <b>Conjugue le verbe être en lingala</b> ou <b>Traduis merci en toutes les langues</b> ou <b>Comment on dit bonjour en swahili ?</b></div></div>
+<div class="top"><h1 style="margin:0">🤖 MUKIRANIA AI</h1><p>Par Prémices Mukirania Beni • Goma • Je réponds dans TA langue</p></div>
+<div id="chat"><div class="msg ai">Salut ! Pose ta question dans TA langue, je réponds dans TA langue.<br>Français -> Français, Lingala -> Lingala, Swahili -> Swahili, Anglais -> Anglais.</div></div>
 <div id="sug"></div><br>
-<div class="row"><input id="q" placeholder="Pose en français, lingala, swahili, anglais..."><button onclick="send()">Envoyer ➤</button></div>
+<div class="row"><input id="q" placeholder="Pose dans ta langue..."><button onclick="send()">Envoyer ➤</button></div>
 <script>
 function clean(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ")}
+// DETECTER LA LANGUE DE LA QUESTION
+function detectLang(q){
+ let c=clean(q);
+ let w=c.split(" ");
+ // Lingala : mbote, boni, ndenge, nazali, kolia, matondo, nini
+ if(w.includes("mbote")||w.includes("boni")||w.includes("ndenge")||w.includes("nazali")||w.includes("matondo")||w.includes("kolia")||w.includes("kozala")||w.includes("nini")||w.includes("malamu")) return "li";
+ // Swahili : jambo, habari, asante, nakula, kuwa, nina, nzuri, kwaheri
+ if(w.includes("jambo")||w.includes("habari")||w.includes("asante")||w.includes("nakula")||w.includes("nzuri")||w.includes("kwaheri")||w.includes("nina")||w.includes("sana")) return "sw";
+ // Anglais : hello, how, what, thank, please, are, you
+ if(w.includes("hello")||w.includes("how")||w.includes("what")||w.includes("thank")||w.includes("please")||w.includes("are")||w.includes("you")||w.includes("english")) return "en";
+ // Kinyarwanda : muraho, murakoze, amakuru
+ if(w.includes("muraho")||w.includes("murakoze")||w.includes("amakuru")) return "rw";
+ // Espagnol : hola, gracias, como
+ if(w.includes("hola")||w.includes("gracias")||w.includes("como")) return "es";
+ return "fr"; // par défaut français
+}
+const CAPS={canada:"Ottawa",france:"Paris",rdc:"Kinshasa",congo:"Kinshasa",usa:"Washington",belgique:"Bruxelles",allemagne:"Berlin",angleterre:"Londres",espagne:"Madrid",italie:"Rome",suisse:"Berne",rwanda:"Kigali",burundi:"Bujumbura",ouganda:"Kampala",tanzanie:"Dodoma",kenya:"Nairobi",maroc:"Rabat",algerie:"Alger",egypte:"Le Caire",nigeria:"Abuja",ghana:"Accra",cameroun:"Yaoundé",gabon:"Libreville",angola:"Luanda",zambie:"Lusaka",chine:"Pékin",japon:"Tokyo",inde:"New Delhi",bresil:"Brasilia"};
 const DATA=[
-// FRANCAIS
-{keys:"conjugue etre francais auxiliaire etre", ans:"<b>ÊTRE en Français - Présent :</b><br>Je suis, Tu es, Il est, Nous sommes, Vous êtes, Ils sont<br><b>Auxiliaire :</b> AVOIR -> J'ai été<br><b>Participe :</b> Été"},
-{keys:"conjugue avoir francais", ans:"<b>AVOIR - Présent :</b><br>J'ai, Tu as, Il a, Nous avons, Vous avez, Ils ont<br><b>Participe :</b> Eu"},
-{keys:"conjugue aller francais", ans:"<b>ALLER - Présent :</b><br>Je vais, Tu vas, Il va, Nous allons, Vous allez, Ils vont<br><b>Passé :</b> Je suis allé (auxiliaire ÊTRE)"},
-{keys:"conjugue manger francais", ans:"<b>MANGER :</b> Je mange, Tu manges, Il mange, Nous mangeons, Vous mangez, Ils mangent"},
-{keys:"cod coi grammaire francais", ans:"<b>COD :</b> Répond à Qui ? Quoi ? Ex : Je mange <b>le pondu</b>.<br><b>COI :</b> Répond à À qui ? À quoi ? Ex : Je parle <b>à Prémices</b>."},
-// ANGLAIS
-{keys:"anglais to be etre anglais", ans:"<b>TO BE (ÊTRE) en Anglais :</b><br>I am, You are, He/She is, We are, You are, They are<br>Ex : I am Prémices = Je suis Prémices"},
-{keys:"anglais to have avoir anglais", ans:"<b>TO HAVE (AVOIR) :</b><br>I have, You have, He has, We have, They have<br>Ex : I have a book = J'ai un livre"},
-{keys:"anglais to go aller anglais", ans:"<b>TO GO (ALLER) :</b><br>I go, You go, He goes, We go, They go<br>Ex : I go to Goma = Je vais à Goma"},
-{keys:"anglais to eat manger anglais", ans:"<b>TO EAT (MANGER) :</b><br>I eat, You eat, He eats, We eat, They eat"},
-// LINGALA
-{keys:"lingala conjugue etre kozala lingala", ans:"<b>KOZALA = ÊTRE en Lingala :</b><br>Nazali = Je suis<br>Ozali = Tu es<br>Azali = Il est<br>Tozali = Nous sommes<br>Bozali = Vous êtes<br>Bazali = Ils sont<br>Ex : Nazali na Goma = Je suis à Goma"},
-{keys:"lingala conjugue avoir kozala na", ans:"<b>KOZALA NA = AVOIR en Lingala :</b><br>Nazali na = J'ai<br>Ozali na = Tu as<br>Azali na = Il a<br>Tozali na = Nous avons<br>Ex : Nazali na mbongo = J'ai de l'argent"},
-{keys:"lingala conjugue kolia manger lingala", ans:"<b>KOLIA = MANGER en Lingala :</b><br>Nakolia = Je mange<br>Okolea = Tu manges<br>Akolea = Il mange<br>Tokolia = Nous mangeons"},
-{keys:"lingala conjugue kokende aller lingala", ans:"<b>KOKENDE = ALLER en Lingala :</b><br>Nakokende = Je vais<br>Okokende = Tu vas<br>Akokende = Il va<br>Tokokende = Nous allons"},
-{keys:"lingala bonjour mbote", ans:"<b>En Lingala :</b><br>Bonjour = Mbote<br>Comment vas-tu ? = Boni ? / Ndenge nini ?<br>Ça va bien = Malamu<br>Merci = Matondo<br>Au revoir = Tokosangana"},
-// SWAHILI
-{keys:"swahili conjugue kuwa etre swahili", ans:"<b>KUWA = ÊTRE en Swahili :</b><br>Mimi ni = Je suis<br>Wewe ni = Tu es<br>Yeye ni = Il est<br>Sisi ni = Nous sommes<br>Ninyi ni = Vous êtes<br>Wao ni = Ils sont"},
-{keys:"swahili conjugue kuwa na avoir swahili", ans:"<b>KUWA NA = AVOIR en Swahili :</b><br>Mimi nina = J'ai<br>Wewe una = Tu as<br>Yeye ana = Il a<br>Sisi tuna = Nous avons<br>Ex : Mimi nina pesa = J'ai de l'argent"},
-{keys:"swahili conjugue kula manger swahili", ans:"<b>KULA = MANGER en Swahili :</b><br>Mimi nakula = Je mange<br>Wewe unakula = Tu manges<br>Yeye anakula = Il mange"},
-{keys:"swahili conjugue kwenda aller swahili", ans:"<b>KWENDA = ALLER en Swahili :</b><br>Mimi naenda = Je vais<br>Wewe unaenda = Tu vas<br>Yeye anaenda = Il va"},
-{keys:"swahili bonjour jambo habari", ans:"<b>En Swahili :</b><br>Bonjour = Jambo / Habari<br>Comment vas-tu ? = Habari yako ?<br>Ça va = Nzuri<br>Merci = Asante sana<br>Au revoir = Kwaheri"},
-// KINYARWANDA
-{keys:"kinyarwanda bonjour muraho", ans:"<b>En Kinyarwanda :</b><br>Bonjour = Muraho<br>Comment vas-tu ? = Amakuru ?<br>Ça va bien = Ni meza<br>Merci = Murakoze<br>Au revoir = Murabeho"},
-{keys:"kinyarwanda etre kuba", ans:"<b>KUBA = ÊTRE en Kinyarwanda :</b><br>Ndi = Je suis<br>Uri = Tu es<br>Ali = Il est<br>Turi = Nous sommes"},
-// ESPAGNOL
-{keys:"espagnol bonjour hola ser estar", ans:"<b>En Espagnol :</b><br>Bonjour = Hola / Buenos días<br>Merci = Gracias<br>Comment vas-tu ? = ¿Cómo estás ?<br>ÊTRE = Ser / Estar : Yo soy, Tú eres, Él es"},
-{keys:"espagnol conjugue ser", ans:"<b>SER = ÊTRE en Espagnol :</b><br>Yo soy, Tú eres, Él es, Nosotros somos, Vosotros sois, Ellos son"},
-// TRADUCTIONS TOUTES LANGUES
-{keys:"traduis merci toutes langues", ans:"<b>MERCI en toutes les langues :</b><br>Français = Merci<br>Lingala = Matondo<br>Swahili = Asante<br>Anglais = Thank you<br>Kinyarwanda = Murakoze<br>Espagnol = Gracias<br>Kikongo = Matondo"},
-{keys:"traduis bonjour toutes langues", ans:"<b>BONJOUR en toutes les langues :</b><br>Français = Bonjour<br>Lingala = Mbote<br>Swahili = Jambo / Habari<br>Anglais = Hello / Good morning<br>Kinyarwanda = Muraho<br>Espagnol = Hola"},
-{keys:"traduis ecole school", ans:"<b>ÉCOLE :</b><br>Anglais = School, Lingala = Kelasi, Swahili = Shule, Kinyarwanda = Ishuri, Espagnol = Escuela"},
-{keys:"traduis eau water mayi", ans:"<b>EAU :</b><br>Anglais = Water, Lingala = Mayi, Swahili = Maji, Kinyarwanda = Amazi, Espagnol = Agua"},
-{keys:"traduis maison house", ans:"<b>MAISON :</b><br>Anglais = House, Lingala = Ndako, Swahili = Nyumba, Kinyarwanda = Inzu, Espagnol = Casa"},
-{keys:"traduis amour love", ans:"<b>AMOUR :</b><br>Anglais = Love, Lingala = Bolingo, Swahili = Upendo, Kinyarwanda = Urukundo, Espagnol = Amor"},
-{keys:"traduis ami friend", ans:"<b>AMI :</b><br>Anglais = Friend, Lingala = Moninga, Swahili = Rafiki, Kinyarwanda = Inshuti, Espagnol = Amigo"},
-{keys:"traduis manger eat", ans:"<b>MANGER :</b><br>Anglais = To eat, Lingala = Kolia, Swahili = Kula, Kinyarwanda = Kurya, Espagnol = Comer"},
-// AUTRES BESOINS
-{keys:"pondu recette", ans:"<b>Pondu :</b> Feuilles manioc + huile palme + oignons + poisson. Cuire 1h."},
-{keys:"mal tete fievre palu", ans:"<b>Fièvre :</b> Bois eau, repose-toi, va vite au centre de santé. Ça peut être palu."},
-{keys:"manioc cultiver", ans:"<b>Manioc :</b> Planter 20cm, 1m d'écart, récolte 9-12 mois."},
-{keys:"business vendre", ans:"<b>Business :</b> Vends chaque jour, ne mange pas capital, sois honnête."},
-{keys:"pere histoire herodote", ans:"<b>Père de l'histoire = Hérodote.</b>"},
-{keys:"goma kivu", ans:"<b>Goma :</b> Capitale Nord-Kivu, lac Kivu, volcan Nyiragongo."},
-{keys:"qui es tu mukirania", ans:"<b>Je suis Mukirania AI.</b> Créée par <b>Prémices Mukirania Beni</b>. Prof de toutes les langues pour tout le monde."},
-{keys:"salut bonjour mbote jambo hello", ans:"Salut ! / Mbote ! / Jambo ! / Hello ! / Muraho ! Tu veux apprendre quelle langue ? Dis : 'Conjugue être en lingala' ou 'Traduis merci en toutes les langues'."}
+{keys:"conjugue etre kozala kuwa", ans:{fr:"<b>ÊTRE - Présent :</b> Je suis, Tu es, Il est, Nous sommes, Vous êtes, Ils sont.", li:"<b>KOZALA = ÊTRE :</b> Nazali, Ozali, Azali, Tozali, Bozali, Bazali.", sw:"<b>KUWA = ÊTRE :</b> Mimi ni, Wewe ni, Yeye ni, Sisi ni, Ninyi ni, Wao ni.", en:"<b>TO BE :</b> I am, You are, He is, We are, They are.", rw:"<b>KUBA = ÊTRE :</b> Ndi, Uri, Ali, Turi.", es:"<b>SER = ÊTRE :</b> Yo soy, Tú eres, Él es, Nosotros somos."}},
+{keys:"conjugue avoir kozala na kuwa na", ans:{fr:"<b>AVOIR :</b> J'ai, Tu as, Il a, Nous avons, Vous avez, Ils ont.", li:"<b>KOZALA NA = AVOIR :</b> Nazali na = J'ai, Ozali na = Tu as, Azali na = Il a.", sw:"<b>KUWA NA = AVOIR :</b> Mimi nina = J'ai, Wewe una = Tu as, Yeye ana = Il a.", en:"<b>TO HAVE :</b> I have, You have, He has, We have, They have.", rw:"Ndi na = J'ai", es:"TENER : Yo tengo, Tú tienes"}},
+{keys:"conjugue manger kolia kula", ans:{fr:"<b>MANGER :</b> Je mange, Tu manges, Il mange, Nous mangeons.", li:"<b>KOLIA :</b> Nakolia, Okolia, Akolia, Tokolia.", sw:"<b>KULA :</b> Mimi nakula, Wewe unakula, Yeye anakula.", en:"<b>TO EAT :</b> I eat, You eat, He eats.", rw:"KURYA : Ndi kurya", es:"COMER : Yo como, Tú comes"}},
+{keys:"conjugue aller kokende kwenda", ans:{fr:"<b>ALLER :</b> Je vais, Tu vas, Il va, Nous allons.", li:"<b>KOKENDE :</b> Nakokende, Okokende, Akokende.", sw:"<b>KWENDA :</b> Mimi naenda, Wewe unaenda, Yeye anaenda.", en:"<b>TO GO :</b> I go, You go, He goes.", rw:"KUGENDA : Ndi kugenda", es:"IR : Yo voy, Tú vas"}},
+{keys:"merci matondo asante thank murakoze gracias", ans:{fr:"De rien ! Tu veux que je traduise un autre mot ?", li:"Ozali na matondo ! Olengi kotranslate liloba mosusu ?", sw:"Karibu ! Unataka nitafsiri neno lingine ?", en:"You're welcome ! Do you want another word ?", rw:"Urakoze !", es:"¡De nada !"}},
+{keys:"bonjour mbote jambo hello muraho hola", ans:{fr:"Bonjour ! Comment vas-tu ? Pose-moi une question.", li:"Mbote ! Boni ? Tuna mituna ?", sw:"Jambo ! Habari yako ? Uliza swali.", en:"Hello ! How are you ? Ask me a question.", rw:"Muraho ! Amakuru ?", es:"¡Hola ! ¿Cómo estás ?"}},
+{keys:"pondu recette", ans:{fr:"<b>Pondu :</b> Feuilles manioc + huile palme + oignons + poisson. Cuire 1h.", li:"<b>Pondu :</b> Nkasa manioc + mafuta + onion + mbisi. Lambe 1h.", sw:"<b>Pondu :</b> Majani mihogo + mafuta + kitunguu + samaki. Pika 1 saa.", en:"<b>Pondu :</b> Cassava leaves + palm oil + onion + fish. Cook 1h.", rw:"Pondo : Amababi + amavuta", es:"Pondo : Hojas yuca + aceite"}},
+{keys:"mal tete fievre palu", ans:{fr:"<b>Fièvre :</b> Bois eau, repose-toi, va VITE au centre de santé. Ça peut être palu.", li:"<b>Fièvre :</b> Mela mayi, pema, kende mbangu na centre de santé. Ekoki kozala palu.", sw:"<b>Homa :</b> Kunywa maji, pumzika, nenda haraka kituo cha afya. Inaweza kuwa malaria.", en:"<b>Fever :</b> Drink water, rest, go QUICKLY to health center. It can be malaria.", rw:"Homa : Nywa amazi, jya kwa muganga vuba.", es:"Fiebre : Bebe agua, ve al centro de salud."}},
+{keys:"manioc cultiver", ans:{fr:"<b>Manioc :</b> Planter 20cm, 1m d'écart, récolte 9-12 mois.", li:"<b>Manioc :</b> Planté 20cm, 1m, récolte 9-12 mois.", sw:"<b>Mihogo :</b> Panda 20cm, mita 1, vuna miezi 9-12.", en:"<b>Cassava :</b> Plant 20cm, 1m apart, harvest 9-12 months.", rw:"Imyumbati : Tera 20cm", es:"Yuca : Planta 20cm"}},
+{keys:"business vendre", ans:{fr:"<b>Business :</b> Vends chaque jour, ne mange pas capital, sois honnête.", li:"<b>Business :</b> Tekela mikolo nionso, kolia capital te, zalaka honnête.", sw:"<b>Biashara :</b> Uza kila siku, usile mtaji, kuwa mkweli.", en:"<b>Business :</b> Sell every day, don't eat capital, be honest.", rw:"Ubucuruzi : Gurisha buri munsi", es:"Negocio : Vende cada día"}},
+{keys:"pere histoire herodote", ans:{fr:"<b>Père de l'histoire = Hérodote.</b>", li:"<b>Tata ya histoire = Hérodote.</b>", sw:"<b>Baba wa historia = Herodotus.</b>", en:"<b>Father of history = Herodotus.</b>", rw:"Se wa mateka = Herodotus", es:"Padre de la historia = Heródoto"}},
+{keys:"goma kivu", ans:{fr:"<b>Goma :</b> Capitale Nord-Kivu, lac Kivu, volcan Nyiragongo.", li:"<b>Goma :</b> Capitale Nord-Kivu, lac Kivu, volcan Nyiragongo.", sw:"<b>Goma :</b> Mji mkuu Kivu Kaskazini, ziwa Kivu, volkano Nyiragongo.", en:"<b>Goma :</b> Capital of North Kivu, Lake Kivu, Nyiragongo volcano.", rw:"Goma : Umurwa mukuru wa Kivu ya Ruguru", es:"Goma : Capital Kivu Norte"}},
+{keys:"qui es tu mukirania", ans:{fr:"<b>Je suis Mukirania AI.</b> Créée par Prémices Mukirania Beni.", li:"<b>Nazali Mukirania AI.</b> Prémices Mukirania Beni nde asalaki ngai.", sw:"<b>Mimi ni Mukirania AI.</b> Nimeundwa na Prémices Mukirania Beni.", en:"<b>I am Mukirania AI.</b> Created by Prémices Mukirania Beni.", rw:"<b>Ndi Mukirania AI.</b>", es:"<b>Soy Mukirania AI.</b>"}},
+{keys:"cod coi grammaire", ans:{fr:"<b>COD :</b> Qui ? Quoi ? Je mange <b>le pondu</b>. <b>COI :</b> À qui ? Je parle <b>à Prémices</b>.", li:"<b>COD :</b> Nani ? Nini ?", sw:"<b>COD :</b> Nani ? Nini ?", en:"<b>COD :</b> Who ? What ?", rw:"COD", es:"COD"}},
+{keys:"traduis toutes langues", ans:{fr:"<b>MERCI en toutes les langues :</b> Lingala = Matondo, Swahili = Asante, Anglais = Thank you, Kinyarwanda = Murakoze, Espagnol = Gracias. <b>BONJOUR :</b> Mbote, Jambo, Hello, Muraho, Hola.", li:"<b>MATONDO na minoko nionso :</b> Français = Merci, Swahili = Asante, Anglais = Thank you", sw:"<b>ASANTE kwa lugha zote :</b> Kifaransa = Merci, Lingala = Matondo", en:"<b>THANK YOU in all languages :</b> French = Merci, Lingala = Matondo, Swahili = Asante", rw:"<b>MURAKOZE mu ndimi zose :</b>", es:"<b>GRACIAS en todos idiomas :</b>"}}
 ];
-const sug=["Conjugue être en lingala","Conjugue être en swahili","Traduis merci en toutes les langues","Conjugue le verbe être","Comment on dit bonjour en swahili ?"];
+const sug=["Mbote, boni ?","Jambo, habari yako ?","How are you ?","Quelle est la capitale du Canada ?","Conjugue être en lingala"];
 document.getElementById('sug').innerHTML=sug.map(s=>`<span class="chip" onclick="ask('${s.replace(/'/g,"\\'")}')">${s}</span>`).join('');
 function ask(t){document.getElementById('q').value=t;send();}
 function calculer(q){
@@ -88,12 +73,30 @@ function calculer(q){
 function send(){
  let input=document.getElementById('q'); let q=input.value.trim(); if(!q) return;
  let chat=document.getElementById('chat'); chat.innerHTML+=`<div class="msg user">${q}</div>`; input.value='';
- let cq=clean(q); let rep=calculer(q);
+ let cq=clean(q); let words=cq.split(" "); let lang=detectLang(q); let rep=null;
+ if(cq.includes("capitale")){
+   for(let pays in CAPS){ if(words.includes(pays)){ 
+     if(lang=="li") rep=`<b>Capitale ya ${pays} ezali ${CAPS[pays]}.</b>`;
+     else if(lang=="sw") rep=`<b>Mji mkuu wa ${pays} ni ${CAPS[pays]}.</b>`;
+     else if(lang=="en") rep=`<b>The capital of ${pays} is ${CAPS[pays]}.</b>`;
+     else rep=`<b>La capitale du ${pays} est ${CAPS[pays]}.</b>`;
+     break; } }
+   if(!rep) rep="Dis-moi quel pays ?";
+ }
+ if(!rep) rep=calculer(q);
  if(!rep){
-  let best=null, bestScore=0;
-  for(let d of DATA){ let s=0; d.keys.split(" ").forEach(k=>{ if(cq.includes(k)) s+=2; }); if(s>bestScore){bestScore=s; best=d;} }
-  if(best && bestScore>=2) rep=best.ans;
-  else rep=`Je n'ai pas encore appris "<b>${q}</b>".<br><br>Mais je suis prof de : <b>Français, Anglais, Lingala, Swahili, Kinyarwanda, Espagnol.</b><br>Essaie : 'Conjugue être en lingala' ou 'Traduis merci en toutes les langues'.`;
+   let best=null, bestScore=0;
+   for(let d of DATA){ let s=0; d.keys.split(" ").forEach(k=>{ if(words.includes(k)) s+=2; }); if(s>bestScore){bestScore=s; best=d;} }
+   if(best && bestScore>=3){
+     if(typeof best.ans==="string") rep=best.ans;
+     else rep=best.ans[lang] || best.ans["fr"];
+   }
+   else {
+     if(lang=="li") rep=`Nayebi te "<b>${q}</b>" nanu. Tuna ngai : Pondu, Fièvre, Business, Conjugue.`;
+     else if(lang=="sw") rep=`Sijui "<b>${q}</b>" bado. Niulize : Pondu, Homa, Biashara.`;
+     else if(lang=="en") rep=`I don't know "<b>${q}</b>" yet. Ask me : Pondu, Fever, Business.`;
+     else rep=`Je n'ai pas encore appris "<b>${q}</b>". Essaie : Pondu, Fièvre, Business, Conjugue.`;
+   }
  }
  setTimeout(()=>{ chat.innerHTML+=`<div class="msg ai">${rep}</div>`; chat.scrollTop=chat.scrollHeight; },300);
 }

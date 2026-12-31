@@ -29,7 +29,7 @@ textarea{width:100%;height:50px;border:2px solid #4CAF50;border-radius:10px;padd
 let cat='tout', last='';
 let box=document.getElementById('chat');
 function add(t,c){let d=document.createElement('div');d.className='msg '+c;d.innerText=t;box.appendChild(d);box.scrollTop=99999;}
-add('👋 Bonjour ! Je suis Mukirania ! Pose-moi n\'importe quelle question : capitale, science, maths, santé, animaux, champs !','bot');
+add('👋 Bonjourif(q.includes('tu es qui')||q.includes("t'es qui")||q.includes('qui es tu')||q.includes('c est quoi ton nom')||q.includes('tu es quoi')) return 'Je suis Mukirania ! Je suis l IA de Goma, créée par Prémices, pour aider tout le Congo !'; ! Je suis Mukirania ! Pose-moi n\'importe quelle question : capitale, science, maths, santé, animaux, champs !','bot');
 function send(){let i=document.getElementById('q');let q=i.value.trim();if(!q)return;add(q,'user');i.value='';let a=think(q);last=a;setTimeout(()=>add(a,'bot'),500);}
 function think(qOrig){let q=qOrig.toLowerCase();
 if(q.includes('bonjour')||q.includes('salut')) return 'Bonjour ! Comment tu vas ? Pose-moi une question !';

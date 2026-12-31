@@ -66,8 +66,7 @@ textarea{width:100%;height:55px;border:2px solid #4CAF50;border-radius:10px;padd
 <p id="voiceStatus" style="text-align:center;color:#7B1FA2;font-weight:bold"></p>
 </div>
 <h2 style="font-size:16px;color:#333">Mukirania aide Goma : Vétérinaire, Santé, Agriculture, École, Business</h2>
-<p style="font-size:13px;color:#666">Mukirania créée par Prémices à Goma. Elle écoute ta voix, elle voit tes photos, tableau, capture, elle donne le rapport. 12 langues.</p>
-<script>
+<p style="font-size:13px;color:#666">Mukirania créée par Prémices à Goma. Elle écoute ta voix, elle voit tes photos, tableau, capture, elle donne le rapport. 12 langues.</p><script>
 let cat='vet', lang='fr', lastAns='', myName=localStorage.getItem('mukirania_name')||'';
 let chatBox=document.getElementById('chat');
 function addMsg(t,c){let d=document.createElement('div');d.className='msg '+c;d.innerText=t;chatBox.appendChild(d);chatBox.scrollTop=99999;}
@@ -102,17 +101,4 @@ let rec=new Rec();rec.lang='fr-FR';status.innerText="🎤 Je t'écoute... Parle 
 rec.onresult=function(e){let txt=e.results[0][0].transcript;document.getElementById('q').value=txt;status.innerText="✅ J'ai entendu : "+txt;setTimeout(()=>{send();status.innerText="";},500);};
 rec.onerror=function(){status.innerText="Je n'ai pas bien entendu, essaie encore.";};
 }
-function send(){let inp=document.getElementById('q');let q=inp.value.trim();if(!q)return;addMsg(q,'user');inp.value='';setTimeout(()=>{let a=think(q);lastAns=a;addMsg(a,'bot');},600);}
-function think(qOrig){let q=qOrig.toLowerCase();
-if(q.includes("je m'appelle")||q.includes("je m appelle")){let n=qOrig.split(/appelle/i)[1]||"ami";n=n.trim().split(" ")[0];myName=n;localStorage.setItem('mukirania_name',n);return "😊 Enchanté "+n+" ! Je me souviens de toi !";}
-if(q.includes("comment je m'appelle")){return myName? "Tu t'appelles "+myName+" !" : "Dis-moi : Je m'appelle...";}
-if(/[0-9]+\s*[\+\-\*\/x]\s*[0-9]+/.test(q)){try{let expr=q.match(/[0-9]+\s*[\+\-\*\/x]\s*[0-9]+/)[0].replace('x','*');return "🧮 Calcul : "+expr+" = "+eval(expr);}catch(e){return "Essaie : 5000 + 2000";}}
-if(q.includes("traduis")){if(q.includes("bonjour")) return "🌍 Bonjour = Swahili : Jambo, Lingala : Mbote, Anglais : Hello"; if(q.includes("merci")) return "🌍 Merci = Swahili : Asante, Lingala : Matondi"; return "Je peux traduire : bonjour, merci";}
-if(q.includes("quiz")) return "🎲 QUIZ : Combien font 5 + 5 ? A) 9 B) 10 C) 11";
-if(q.includes("blague")) return "😂 Pourquoi le chien va à l'école ? Pour être plus intelligent que son maître ! 😂";
-let D={fr:{vet:"🐾 Animal : Eau propre, pas de lait, repos à l'ombre. Si pas mieux demain, va chez vétérinaire Goma.",sante:"❤️ Santé : Bois eau propre, repose-toi, paracétamol. Dors sous moustiquaire.",agri:"🌱 Champ : Prépare terre, arrose matin/soir, mets fumier.",ecole:"📚 École : Lis 30 min chaque jour. Envoie-moi une photo de ton tableau, je te donne le rapport !",business:"💰 Business : Prix = Coût + Bénéfice. Ex : 5000 + 2000 = 7000 FC.",urgence:"🚨 URGENCE : Si très grave, va tout de suite à l'hôpital Goma !"}};
-return (myName? "Bonjour "+myName+" ! ":"Bonjour ! ")+D.fr[cat];
-}
-</script>
-</body>
-</html>
+function send(){let inp=document.getElementById('q');let q=inp.value.trim();if(!q)return;addMsg(q,'user');inp.value='';setTimeout(()=>{let a=think(q);lastAns=a;addMsg(a,'bot');

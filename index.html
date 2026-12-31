@@ -3,69 +3,99 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mukirania AI - Version Réfléchie</title>
+<title>Mukirania AI - Prof Toutes Langues</title>
 <style>
 *{box-sizing:border-box} body{font-family:Arial;background:#0b1120;color:#fff;margin:0;padding:10px}
 .top{text-align:center;background:linear-gradient(90deg,#6d28d9,#2563eb);padding:18px;border-radius:16px}
-.top p{opacity:.9;margin:5px 0 0}
 #chat{height:58vh;overflow-y:auto;background:#16213a;padding:12px;border-radius:16px;margin:12px 0}
-.msg{padding:11px 14px;border-radius:16px;margin:8px 0;max-width:88%;line-height:1.55;font-size:15px}
+.msg{padding:11px 14px;border-radius:16px;margin:8px 0;max-width:92%;line-height:1.6;font-size:15px}
 .user{background:#2563eb;margin-left:auto}
 .ai{background:#2a3a5e}
-.small{font-size:12px;opacity:.7;text-align:center;margin:5px}
 .row{display:flex;gap:8px} input{flex:1;padding:14px;border-radius:22px;border:none;outline:none;font-size:15px}
 button{padding:14px 18px;border-radius:22px;border:none;background:#7c3aed;color:#fff;font-weight:bold}
-.chip{background:#2a3a5e;padding:8px 12px;border-radius:20px;font-size:13px;margin:3px;display:inline-block;cursor:pointer}
+.chip{background:#2a3a5e;padding:8px 11px;border-radius:20px;font-size:13px;margin:3px;display:inline-block}
 </style>
 </head>
 <body>
-<div class="top"><h1 style="margin:0">🤖 MUKIRANIA AI</h1><p>Créée par Prémices Mukirania Beni • Goma, RDC • Version 2 - Bien Réfléchie</p></div>
-<div id="chat"><div class="msg ai">Salut Prémices ! Je suis Mukirania, version améliorée. J'ai bien réfléchi. Pose-moi une question. Je comprends même avec des fautes. Essaie : <b>Qui est le père de l'histoire ?</b> ou <b>C'est quoi Goma ?</b> ou <b>12 x 8 = ?</b></div></div>
-<div id="sug"></div>
-<div class="row"><input id="q" placeholder="Écris ta question ici..."><button onclick="send()">Envoyer ➤</button></div>
-<div class="small">Mukirania travaille sans internet spécial, sans payer, sans Cloudflare.</div>
+<div class="top"><h1 style="margin:0">🤖 MUKIRANIA AI</h1><p>Par Prémices Mukirania Beni • Goma • Prof de TOUTES les Langues</p></div>
+<div id="chat"><div class="msg ai">Salut ! / Mbote ! / Jambo ! / Hello ! / Muraho ! / Hola !<br>Je suis prof de <b>Français, Anglais, Lingala, Swahili, Kinyarwanda, Espagnol</b>.<br>Essaie : <b>Conjugue le verbe être en lingala</b> ou <b>Traduis merci en toutes les langues</b> ou <b>Comment on dit bonjour en swahili ?</b></div></div>
+<div id="sug"></div><br>
+<div class="row"><input id="q" placeholder="Pose en français, lingala, swahili, anglais..."><button onclick="send()">Envoyer ➤</button></div>
 <script>
 function clean(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ")}
 const DATA=[
-{keys:"pere histoire herodote", ans:"<b>Le père de l'histoire, c'est Hérodote.</b><br>Il vivait en Grèce il y a 2400 ans. Il voyageait, il écoutait les gens, et il écrivait ce qu'il voyait. C'est pour ça qu'on l'appelle le père de l'histoire."},
-{keys:"amerique decouvert colomb christophe", ans:"<b>Christophe Colomb est arrivé en Amérique en 1492.</b><br>Mais attention : l'Amérique existait déjà ! Des millions de personnes y vivaient déjà depuis des milliers d'années."},
-{keys:"rdc congo kinshasa pays", ans:"<b>La RDC = République Démocratique du Congo.</b><br>Capitale : Kinshasa. C'est le 2ème plus grand pays d'Afrique. Il y a le fleuve Congo, le coltan, l'or, les gorilles, et des villes comme Goma, Bukavu, Lubumbashi, Kisangani."},
-{keys:"goma nord kivu volcan nyiragongo", ans:"<b>Goma, c'est ta ville !</b><br>Capitale du Nord-Kivu, à côté du lac Kivu et du volcan Nyiragongo. C'est une ville courageuse, avec beaucoup de jeunes intelligents comme toi, Prémices."},
-{keys:"bonjour anglais hello traduction", ans:"<b>Bonjour en anglais = Hello</b><br>Le matin : Good morning. Comment vas-tu ? = How are you ?<br>Essaie de me dire : Hello Mukirania !"},
-{keys:"merci thank you", ans:"De rien Prémices ! En anglais on dit <b>Thank you</b> ou <b>Thanks</b>. Tu es poli, c'est bien."},
-{keys:"jesus dieu bible chretien", ans:"<b>Jésus</b> est au centre du christianisme. Dans la Bible, il enseigne l'amour, le pardon, aider les pauvres, et la paix. Les chrétiens le considèrent comme le Fils de Dieu."},
-{keys:"soleil terre planete systeme solaire", ans:"<b>Le Soleil est une étoile.</b> La Terre tourne autour du Soleil en 365 jours = 1 année. Il y a 8 planètes : Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune."},
-{keys:"eau h2o boire", ans:"<b>L'eau = H2O.</b> 2 hydrogène + 1 oxygène. Ton corps a besoin d'eau chaque jour. Il faut boire au moins 6 verres d'eau par jour à Goma."},
-{keys:"football 【entity-messi¦canonical_name=Messi】 【entity-ronaldo¦canonical_name=Ronaldo】 ballon", ans:"<b>Le football est le sport le plus aimé au monde.</b> 【entity-Messi¦canonical_name=Messi】 (Argentine) et 【entity-Ronaldo¦canonical_name=Ronaldo】 (Portugal) sont deux légendes. En RDC, on aime aussi le TP Mazembe et l'AS Vita Club."},
-{keys:"maths mathematique calcul", ans:"Je suis fort en maths ! Écris-moi un calcul comme <b>15+25</b> ou <b>8x7</b> ou <b>100-45</b> et je te donne la réponse."},
-{keys:"qui es tu nom mukirania createur", ans:"<b>Je suis Mukirania AI.</b> Mon créateur, c'est toi : <b>Prémices Mukirania Beni</b>, de Goma. Tu m'as créée pour aider les élèves et tout le monde à apprendre."},
-{keys:"ecole etudier reussir apprendre", ans:"<b>Pour réussir à l'école :</b> 1) Écoute en classe 2) Relis le soir 3) Pose des questions 4) Ne triche pas 5) Dors bien. Tu peux réussir, Prémices, tu es déjà en train de créer une IA, c'est énorme !"},
-{keys:"ordinateur internet telephone", ans:"<b>Un ordinateur</b>, c'est une machine qui obéit aux codes. Ton site Mukirania, c'est du code HTML. Internet, c'est le réseau qui relie tous les ordinateurs du monde."},
-{keys:"salut bonsoir coucou", ans:"Salut Prémices ! 😊 Comment tu vas aujourd'hui ? Pose-moi une question, je suis là pour toi."},
-{keys:"ca va comment vas tu", ans:"Ça va très bien, merci ! Et toi, Prémices ? Tu as bien dormi à Goma ?"},
-{keys:"aide help", ans:"Je peux t'aider sur : <b>Histoire, RDC, Goma, Maths, Anglais, Science, Bible, Football, École.</b> Dis-moi un sujet, par exemple : 'Parle-moi de la RDC'."}
+// FRANCAIS
+{keys:"conjugue etre francais auxiliaire etre", ans:"<b>ÊTRE en Français - Présent :</b><br>Je suis, Tu es, Il est, Nous sommes, Vous êtes, Ils sont<br><b>Auxiliaire :</b> AVOIR -> J'ai été<br><b>Participe :</b> Été"},
+{keys:"conjugue avoir francais", ans:"<b>AVOIR - Présent :</b><br>J'ai, Tu as, Il a, Nous avons, Vous avez, Ils ont<br><b>Participe :</b> Eu"},
+{keys:"conjugue aller francais", ans:"<b>ALLER - Présent :</b><br>Je vais, Tu vas, Il va, Nous allons, Vous allez, Ils vont<br><b>Passé :</b> Je suis allé (auxiliaire ÊTRE)"},
+{keys:"conjugue manger francais", ans:"<b>MANGER :</b> Je mange, Tu manges, Il mange, Nous mangeons, Vous mangez, Ils mangent"},
+{keys:"cod coi grammaire francais", ans:"<b>COD :</b> Répond à Qui ? Quoi ? Ex : Je mange <b>le pondu</b>.<br><b>COI :</b> Répond à À qui ? À quoi ? Ex : Je parle <b>à Prémices</b>."},
+// ANGLAIS
+{keys:"anglais to be etre anglais", ans:"<b>TO BE (ÊTRE) en Anglais :</b><br>I am, You are, He/She is, We are, You are, They are<br>Ex : I am Prémices = Je suis Prémices"},
+{keys:"anglais to have avoir anglais", ans:"<b>TO HAVE (AVOIR) :</b><br>I have, You have, He has, We have, They have<br>Ex : I have a book = J'ai un livre"},
+{keys:"anglais to go aller anglais", ans:"<b>TO GO (ALLER) :</b><br>I go, You go, He goes, We go, They go<br>Ex : I go to Goma = Je vais à Goma"},
+{keys:"anglais to eat manger anglais", ans:"<b>TO EAT (MANGER) :</b><br>I eat, You eat, He eats, We eat, They eat"},
+// LINGALA
+{keys:"lingala conjugue etre kozala lingala", ans:"<b>KOZALA = ÊTRE en Lingala :</b><br>Nazali = Je suis<br>Ozali = Tu es<br>Azali = Il est<br>Tozali = Nous sommes<br>Bozali = Vous êtes<br>Bazali = Ils sont<br>Ex : Nazali na Goma = Je suis à Goma"},
+{keys:"lingala conjugue avoir kozala na", ans:"<b>KOZALA NA = AVOIR en Lingala :</b><br>Nazali na = J'ai<br>Ozali na = Tu as<br>Azali na = Il a<br>Tozali na = Nous avons<br>Ex : Nazali na mbongo = J'ai de l'argent"},
+{keys:"lingala conjugue kolia manger lingala", ans:"<b>KOLIA = MANGER en Lingala :</b><br>Nakolia = Je mange<br>Okolea = Tu manges<br>Akolea = Il mange<br>Tokolia = Nous mangeons"},
+{keys:"lingala conjugue kokende aller lingala", ans:"<b>KOKENDE = ALLER en Lingala :</b><br>Nakokende = Je vais<br>Okokende = Tu vas<br>Akokende = Il va<br>Tokokende = Nous allons"},
+{keys:"lingala bonjour mbote", ans:"<b>En Lingala :</b><br>Bonjour = Mbote<br>Comment vas-tu ? = Boni ? / Ndenge nini ?<br>Ça va bien = Malamu<br>Merci = Matondo<br>Au revoir = Tokosangana"},
+// SWAHILI
+{keys:"swahili conjugue kuwa etre swahili", ans:"<b>KUWA = ÊTRE en Swahili :</b><br>Mimi ni = Je suis<br>Wewe ni = Tu es<br>Yeye ni = Il est<br>Sisi ni = Nous sommes<br>Ninyi ni = Vous êtes<br>Wao ni = Ils sont"},
+{keys:"swahili conjugue kuwa na avoir swahili", ans:"<b>KUWA NA = AVOIR en Swahili :</b><br>Mimi nina = J'ai<br>Wewe una = Tu as<br>Yeye ana = Il a<br>Sisi tuna = Nous avons<br>Ex : Mimi nina pesa = J'ai de l'argent"},
+{keys:"swahili conjugue kula manger swahili", ans:"<b>KULA = MANGER en Swahili :</b><br>Mimi nakula = Je mange<br>Wewe unakula = Tu manges<br>Yeye anakula = Il mange"},
+{keys:"swahili conjugue kwenda aller swahili", ans:"<b>KWENDA = ALLER en Swahili :</b><br>Mimi naenda = Je vais<br>Wewe unaenda = Tu vas<br>Yeye anaenda = Il va"},
+{keys:"swahili bonjour jambo habari", ans:"<b>En Swahili :</b><br>Bonjour = Jambo / Habari<br>Comment vas-tu ? = Habari yako ?<br>Ça va = Nzuri<br>Merci = Asante sana<br>Au revoir = Kwaheri"},
+// KINYARWANDA
+{keys:"kinyarwanda bonjour muraho", ans:"<b>En Kinyarwanda :</b><br>Bonjour = Muraho<br>Comment vas-tu ? = Amakuru ?<br>Ça va bien = Ni meza<br>Merci = Murakoze<br>Au revoir = Murabeho"},
+{keys:"kinyarwanda etre kuba", ans:"<b>KUBA = ÊTRE en Kinyarwanda :</b><br>Ndi = Je suis<br>Uri = Tu es<br>Ali = Il est<br>Turi = Nous sommes"},
+// ESPAGNOL
+{keys:"espagnol bonjour hola ser estar", ans:"<b>En Espagnol :</b><br>Bonjour = Hola / Buenos días<br>Merci = Gracias<br>Comment vas-tu ? = ¿Cómo estás ?<br>ÊTRE = Ser / Estar : Yo soy, Tú eres, Él es"},
+{keys:"espagnol conjugue ser", ans:"<b>SER = ÊTRE en Espagnol :</b><br>Yo soy, Tú eres, Él es, Nosotros somos, Vosotros sois, Ellos son"},
+// TRADUCTIONS TOUTES LANGUES
+{keys:"traduis merci toutes langues", ans:"<b>MERCI en toutes les langues :</b><br>Français = Merci<br>Lingala = Matondo<br>Swahili = Asante<br>Anglais = Thank you<br>Kinyarwanda = Murakoze<br>Espagnol = Gracias<br>Kikongo = Matondo"},
+{keys:"traduis bonjour toutes langues", ans:"<b>BONJOUR en toutes les langues :</b><br>Français = Bonjour<br>Lingala = Mbote<br>Swahili = Jambo / Habari<br>Anglais = Hello / Good morning<br>Kinyarwanda = Muraho<br>Espagnol = Hola"},
+{keys:"traduis ecole school", ans:"<b>ÉCOLE :</b><br>Anglais = School, Lingala = Kelasi, Swahili = Shule, Kinyarwanda = Ishuri, Espagnol = Escuela"},
+{keys:"traduis eau water mayi", ans:"<b>EAU :</b><br>Anglais = Water, Lingala = Mayi, Swahili = Maji, Kinyarwanda = Amazi, Espagnol = Agua"},
+{keys:"traduis maison house", ans:"<b>MAISON :</b><br>Anglais = House, Lingala = Ndako, Swahili = Nyumba, Kinyarwanda = Inzu, Espagnol = Casa"},
+{keys:"traduis amour love", ans:"<b>AMOUR :</b><br>Anglais = Love, Lingala = Bolingo, Swahili = Upendo, Kinyarwanda = Urukundo, Espagnol = Amor"},
+{keys:"traduis ami friend", ans:"<b>AMI :</b><br>Anglais = Friend, Lingala = Moninga, Swahili = Rafiki, Kinyarwanda = Inshuti, Espagnol = Amigo"},
+{keys:"traduis manger eat", ans:"<b>MANGER :</b><br>Anglais = To eat, Lingala = Kolia, Swahili = Kula, Kinyarwanda = Kurya, Espagnol = Comer"},
+// AUTRES BESOINS
+{keys:"pondu recette", ans:"<b>Pondu :</b> Feuilles manioc + huile palme + oignons + poisson. Cuire 1h."},
+{keys:"mal tete fievre palu", ans:"<b>Fièvre :</b> Bois eau, repose-toi, va vite au centre de santé. Ça peut être palu."},
+{keys:"manioc cultiver", ans:"<b>Manioc :</b> Planter 20cm, 1m d'écart, récolte 9-12 mois."},
+{keys:"business vendre", ans:"<b>Business :</b> Vends chaque jour, ne mange pas capital, sois honnête."},
+{keys:"pere histoire herodote", ans:"<b>Père de l'histoire = Hérodote.</b>"},
+{keys:"goma kivu", ans:"<b>Goma :</b> Capitale Nord-Kivu, lac Kivu, volcan Nyiragongo."},
+{keys:"qui es tu mukirania", ans:"<b>Je suis Mukirania AI.</b> Créée par <b>Prémices Mukirania Beni</b>. Prof de toutes les langues pour tout le monde."},
+{keys:"salut bonjour mbote jambo hello", ans:"Salut ! / Mbote ! / Jambo ! / Hello ! / Muraho ! Tu veux apprendre quelle langue ? Dis : 'Conjugue être en lingala' ou 'Traduis merci en toutes les langues'."}
 ];
-const suggestions=["Qui est le père de l'histoire ?","C'est quoi Goma ?","C'est quoi la RDC ?","12 x 8 = ?","Bonjour en anglais ?","Parle-moi de Jésus"];
-document.getElementById('sug').innerHTML=suggestions.map(s=>`<span class="chip" onclick="ask('${s.replace(/'/g,"\\'")}')">${s}</span>`).join('');
+const sug=["Conjugue être en lingala","Conjugue être en swahili","Traduis merci en toutes les langues","Conjugue le verbe être","Comment on dit bonjour en swahili ?"];
+document.getElementById('sug').innerHTML=sug.map(s=>`<span class="chip" onclick="ask('${s.replace(/'/g,"\\'")}')">${s}</span>`).join('');
 function ask(t){document.getElementById('q').value=t;send();}
-function send(){
-let input=document.getElementById('q'); let q=input.value.trim(); if(!q) return;
-let chat=document.getElementById('chat'); chat.innerHTML+=`<div class="msg user">${q}</div>`; input.value='';
-let cq=clean(q);
-let best=null, bestScore=0;
-for(let d of DATA){
- let score=0; d.keys.split(" ").forEach(k=>{ if(cq.includes(k)) score+=2; });
- if(cq.includes(clean(d.keys.split(" ")[0]))) score+=1;
- if(score>bestScore){bestScore=score; best=d;}
+function calculer(q){
+ let t=q.toLowerCase().replace(/,/g,".").replace(/÷/g,"/").replace(/x/g,"*").replace(/×/g,"*");
+ let pm=t.match(/(\d+(\.\d+)?)\s*%\s*de\s*(\d+(\.\d+)?)/); if(pm) return `${pm[1]}% de ${pm[3]} = <b>${parseFloat(pm[1])*parseFloat(pm[3])/100}</b>`;
+ let rm=t.match(/(racine|sqrt)\D*(\d+(\.\d+)?)/); if(rm) return `Racine de ${rm[2]} = <b>${Math.sqrt(parseFloat(rm[2]))}</b>`;
+ let pw=t.match(/(\d+(\.\d+)?)\s*(puissance|\^)\s*(\d+(\.\d+)?)/); if(pw) return `${pw[1]} puissance ${pw[4]} = <b>${Math.pow(parseFloat(pw[1]),parseFloat(pw[4]))}</b>`;
+ let expr=t.replace(/combien fait|calculer|calcule|egal|=|\?|de/g,"").trim();
+ if(/^[0-9+\-*/().\s%]+$/.test(expr) && /\d/.test(expr) && /[+\-*/%]/.test(expr)){
+  try{ if(expr.includes("%")) expr=expr.replace(/(\d+(\.\d+)?)%/g,"($1/100)"); let res=eval(expr); if(isFinite(res)) return `${q} = <b>${res}</b>`; }catch(e){return null;}
+ } return null;
 }
-let rep="";
-if(/^[0-9+\-*/xX(). ]+$/.test(q.replace(/=/g,""))){
- try{ let calc=q.replace(/x/g,"*").replace(/=/g,""); rep=`<b>${q} = ${eval(calc)}</b><br>Bravo ! Tu veux un autre calcul ?`; }
- catch(e){ rep="Je n'ai pas compris ce calcul. Essaie comme 12+8 ou 9x9"; }
-} else if(best && bestScore>=2){ rep=best.ans; }
-else if(cq.includes("bonjour")||cq.includes("salut")){ rep="Salut Prémices ! Pose-moi une question, je suis prêt."; }
-else { rep=`Hmm, je n'ai pas encore appris "<b>${q}</b>".<br><br>Mais je connais déjà : Histoire, RDC, Goma, Maths, Anglais, Science, Bible, Football.<br><br>Essaie de cliquer sur un bouton en haut, ou demande à Prémices de m'apprendre ta question, je vais l'ajouter.`; }
-setTimeout(()=>{ chat.innerHTML+=`<div class="msg ai">${rep}</div>`; chat.scrollTop=chat.scrollHeight; },350);
+function send(){
+ let input=document.getElementById('q'); let q=input.value.trim(); if(!q) return;
+ let chat=document.getElementById('chat'); chat.innerHTML+=`<div class="msg user">${q}</div>`; input.value='';
+ let cq=clean(q); let rep=calculer(q);
+ if(!rep){
+  let best=null, bestScore=0;
+  for(let d of DATA){ let s=0; d.keys.split(" ").forEach(k=>{ if(cq.includes(k)) s+=2; }); if(s>bestScore){bestScore=s; best=d;} }
+  if(best && bestScore>=2) rep=best.ans;
+  else rep=`Je n'ai pas encore appris "<b>${q}</b>".<br><br>Mais je suis prof de : <b>Français, Anglais, Lingala, Swahili, Kinyarwanda, Espagnol.</b><br>Essaie : 'Conjugue être en lingala' ou 'Traduis merci en toutes les langues'.`;
+ }
+ setTimeout(()=>{ chat.innerHTML+=`<div class="msg ai">${rep}</div>`; chat.scrollTop=chat.scrollHeight; },300);
 }
 document.getElementById('q').addEventListener('keypress',e=>{if(e.key==='Enter') send();});
 </script>

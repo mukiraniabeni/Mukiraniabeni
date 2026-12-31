@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mukirania Goma</title>
+<title>Mukirania Goma - Répond à tout</title>
 <style>body{font-family:Arial;background:#FFF8E7;padding:12px;text-align:center}
 .box{background:white;border-radius:15px;padding:12px;text-align:left}
 #chat{background:#F5F5F5;height:300px;overflow-y:auto;padding:10px;border-radius:10px}
@@ -13,11 +13,11 @@ textarea{width:100%;height:50px;border:2px solid #4CAF50;border-radius:10px;padd
 .send{background:#2E7D32;width:100%;padding:12px;border:none;border-radius:10px;color:white;font-weight:bold;margin-top:5px}
 </style></head><body>
 <h1>🌍 Mukirania - IA de Goma</h1>
-<p>Parle avec voix, envoie photo, tableau</p>
+<p>Elle répond à beaucoup de questions : école, capitales, science, santé, animaux, champs, business</p>
 <div class="box">
-<select id="cat"><option value="vet">🐾 Animal</option><option value="sante">❤️ Santé</option><option value="agri">🌱 Champs</option><option value="ecole">📚 École</option><option value="business">💰 Business</option></select>
+<select id="cat"><option value="tout">🌍 Toutes Questions</option><option value="vet">🐾 Animal</option><option value="sante">❤️ Santé</option><option value="agri">🌱 Champs</option><option value="ecole">📚 École</option><option value="business">💰 Business</option></select>
 <div id="chat"></div>
-<textarea id="q" placeholder="Écris ici..."></textarea>
+<textarea id="q" placeholder="Pose n'importe quelle question... Ex: Capitale du Canada ?"></textarea>
 <button class="send" onclick="send()">➡️ ENVOYER</button>
 <button class="send" style="background:#7B1FA2" onclick="startVoice()">🎤 PARLER</button>
 <button class="send" style="background:#FF9800" onclick="document.getElementById('p').click()">📷 PHOTO / TABLEAU</button>
@@ -26,19 +26,45 @@ textarea{width:100%;height:50px;border:2px solid #4CAF50;border-radius:10px;padd
 <p id="st" style="text-align:center;color:#7B1FA2;font-weight:bold"></p>
 </div>
 <script>
-let cat='vet', last='';
+let cat='tout', last='';
 let box=document.getElementById('chat');
 function add(t,c){let d=document.createElement('div');d.className='msg '+c;d.innerText=t;box.appendChild(d);box.scrollTop=99999;}
-add('👋 Bonjour ! Je suis Mukirania ! Écris, parle ou envoie une photo du tableau !','bot');
+add('👋 Bonjour ! Je suis Mukirania ! Pose-moi n\'importe quelle question : capitale, science, maths, santé, animaux, champs !','bot');
 function send(){let i=document.getElementById('q');let q=i.value.trim();if(!q)return;add(q,'user');i.value='';let a=think(q);last=a;setTimeout(()=>add(a,'bot'),500);}
-function think(q){q=q.toLowerCase();
-if(q.includes('bonjour')) return 'Bonjour ! Comment tu vas ?';
+function think(qOrig){let q=qOrig.toLowerCase();
+if(q.includes('bonjour')||q.includes('salut')) return 'Bonjour ! Comment tu vas ? Pose-moi une question !';
+if(q.includes('comment tu t appelles')||q.includes('tu t appelles')) return 'Je m appelle Mukirania ! Je suis l IA de Goma, créée par Prémices !';
+if(q.includes('qui t a cree')||q.includes('qui t a créé')) return 'C est Prémices qui m a créée à Goma, au Congo !';
+if(q.includes('capitale du canada')) return '🇨🇦 La capitale du Canada, c est Ottawa !';
+if(q.includes('capitale du congo')||q.includes('capitale de la rdc')) return '🇨🇩 La capitale du Congo (RDC), c est Kinshasa !';
+if(q.includes('capitale de la france')) return '🇫🇷 La capitale de la France, c est Paris !';
+if(q.includes('capitale du rwanda')) return '🇷🇼 La capitale du Rwanda, c est Kigali !';
+if(q.includes('capitale des usa')||q.includes('capitale des etats')) return '🇺🇸 La capitale des USA, c est Washington !';
+if(q.includes('capitale du kenya')) return '🇰🇪 La capitale du Kenya, c est Nairobi !';
+if(q.includes('capitale de l ouganda')) return '🇺🇬 La capitale de l Ouganda, c est Kampala !';
+if(q.includes('capitale de la tanzanie')) return '🇹🇿 La capitale de la Tanzanie, c est Dodoma !';
+if(q.includes('capitale du burundi')) return '🇧🇮 La capitale du Burundi, c est Gitega !';
+if(q.includes('combien font')||q.includes('calcul')) return 'Écris-moi comme ça : 5000 + 2000 et je calcule !';
 if(/[0-9]+\s*[\+\-\*\/]\s*[0-9]+/.test(q)){try{let e=q.match(/[0-9]+\s*[\+\-\*\/]\s*[0-9]+/)[0];return '🧮 '+e+' = '+eval(e);}catch(e){}}
-if(cat=='ecole') return '📚 École : Lis 30 min chaque jour. Envoie-moi une photo de ton tableau, je te donne le rapport !';
+if(q.includes('combien de jours')||q.includes('année')) return 'Une année a 365 jours, et 366 jours si c est une année bissextile !';
+if(q.includes('soleil')) return '☀️ Le Soleil est une étoile. C est lui qui nous donne la lumière et la chaleur !';
+if(q.includes('lune')) return '🌙 La Lune tourne autour de la Terre. Elle brille la nuit avec la lumière du Soleil !';
+if(q.includes('eau')&&q.includes('formule')) return '💧 La formule de l eau, c est H2O !';
+if(q.includes('plus grand')&&q.includes('pays')) return '🌍 Le plus grand pays du monde, c est la Russie !';
+if(q.includes('plus grand')&&q.includes('océan')) return '🌊 Le plus grand océan, c est l océan Pacifique !';
+if(q.includes('chien')||q.includes('chat')) return '🐾 Animal : Donne-lui de l eau propre, du repos à l ombre. Si il ne mange pas demain, va chez le vétérinaire à Goma.';
+if(q.includes('mal à la tête')||q.includes('fièvre')||q.includes('paludisme')) return '❤️ Santé : Bois beaucoup d eau propre, repose-toi, dors sous moustiquaire. Si fièvre forte, va vite au centre de santé à Goma.';
+if(q.includes('plante')||q.includes('champ')||q.includes('maïs')||q.includes('manioc')) return '🌱 Champs : Arrose matin et soir, mets du fumier, enlève les mauvaises herbes. Pour le maïs, attends la pluie !';
+if(q.includes('vendre')||q.includes('prix')||q.includes('business')||q.includes('bénéfice')) return '💰 Business : Prix = Coût + Bénéfice. Ex : Si ça te coûte 5000 FC, vends à 7000 FC, tu gagnes 2000 FC !';
+if(q.includes('merci')) return 'De rien ! Je suis là pour t aider ! Pose-moi une autre question !';
+if(q.includes('au revoir')||q.includes('bye')) return 'Au revoir ! Reviens vite me voir ! 👋';
+if(q.includes('blague')) return '😂 Pourquoi le chien va à l école ? Pour être plus intelligent que son maître !';
 if(cat=='vet') return '🐾 Animal : Eau propre, repos à l ombre. Si pas mieux demain, va chez vétérinaire Goma.';
-if(cat=='sante') return '❤️ Santé : Bois eau propre, repose-toi. Dors sous moustiquaire.';
+if(cat=='sante') return '❤️ Santé : Bois eau propre, repose-toi. Si grave, va au centre de santé Goma.';
 if(cat=='agri') return '🌱 Champs : Arrose matin/soir, mets fumier.';
-return '💰 Business : Prix = Coût + Bénéfice. Ex : 5000 + 2000 = 7000 FC.';}
+if(cat=='ecole') return '📚 École : Lis 30 min chaque jour. Envoie-moi une photo de ton tableau, je te donne le rapport !';
+if(cat=='business') return '💰 Business : Prix = Coût + Bénéfice.';
+return '🤔 Bonne question ! Je suis encore en train d apprendre. Essaie de me demander : capitale du Canada, capitale du Congo, Soleil, Lune, calcul, chien, fièvre, plantes, business. Je vais te répondre !';}
 document.getElementById('cat').onchange=function(){cat=this.value;};
 function speak(){if(!last)return;let u=new SpeechSynthesisUtterance(last);speechSynthesis.speak(u);}
 function startVoice(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){document.getElementById('st').innerText='Micro non supporté, écris à la place.';return;}let r=new R();r.lang='fr-FR';document.getElementById('st').innerText='🎤 Je t écoute... Parle !';r.start();r.onresult=function(e){document.getElementById('q').value=e.results[0][0].transcript;document.getElementById('st').innerText='✅ J ai entendu !';send();};r.onerror=function(){document.getElementById('st').innerText='Je n ai pas entendu, essaie encore.';};}

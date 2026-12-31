@@ -1,19 +1,56 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
-<title>Mukirania IA</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mukirania - Goma</title>
+<style>
+body{font-family:Arial;background:#FFF8E7;margin:0;padding:15px;text-align:center}
+h1{color:#2E7D32;font-size:28px}
+p{color:#555}
+.box{background:white;border-radius:15px;padding:15px;box-shadow:0 2px 10px #ccc;margin-top:10px;text-align:left}
+button{width:100%;padding:14px;margin:5px 0;border:none;border-radius:10px;font-size:17px;font-weight:bold;color:white}
+.vet{background:#FF7043}.sante{background:#E53935}.agri{background:#43A047}
+textarea{width:100%;height:80px;border:2px solid #4CAF50;border-radius:10px;padding:10px;font-size:16px;box-sizing:border-box}
+#reponse{background:#E8F5E9;padding:15px;border-radius:10px;margin-top:10px;font-size:16px;line-height:1.5;white-space:pre-wrap}
+.send{background:#2E7D32}
+</style>
 </head>
-<body style="text-align:center; font-family:Arial; background:#e8f5e9; padding:20px;">
-<h1>Bonjour, je suis Mukirania 👋</h1>
-<p>Assistant intelligent pour aider les gens de Goma et du Nord-Kivu</p>
-<p>En veterinaire, sante et agriculture</p>
-<br>
-<button onclick="alert('Pour ton animal, dis-moi : Quel animal ? Quel symptome ?')">🐄 Veterinaire</button>
-<br><br>
-<button onclick="alert('Pour ta sante, dis-moi : Tu as quoi comme probleme ?')">❤️ Sante</button>
-<br><br>
-<button onclick="alert('Pour ton champ, dis-moi : Tu cultives quoi ?')">🌽 Agriculture</button>
-<br><br>
-<p><b>Cree par Premice - Goma, RDC</b></p>
+<body>
+<h1>🌍 Bonjour, je suis Mukirania</h1>
+<p>Assistant pour Goma et Nord-Kivu - Vétérinaire, Santé, Agriculture</p>
+<div class="box">
+<p><b>1. Choisis ton sujet :</b></p>
+<button class="vet" onclick="choisir('Vétérinaire')">🐾 Vétérinaire - Animal malade</button>
+<button class="sante" onclick="choisir('Santé')">❤️ Santé - Pour toi et famille</button>
+<button class="agri" onclick="choisir('Agriculture')">🌱 Agriculture - Champs et récolte</button>
+<p id="choix" style="font-weight:bold;color:#2E7D32">Tu as choisi : Vétérinaire</p>
+<p><b>2. Écris ton problème ici :</b></p>
+<textarea id="question" placeholder="Exemple : Mon chien ne mange pas depuis 2 jours, il vomit..."></textarea>
+<button class="send" onclick="repondre()">➡️ ENVOYER À MUKIRANIA</button>
+<div id="reponse">Mukirania va te répondre ici...</div>
+</div>
+<script>
+let sujet="Vétérinaire";
+function choisir(s){sujet=s;document.getElementById('choix').innerText="Tu as choisi : "+s;}
+function repondre(){
+let q=document.getElementById('question').value.toLowerCase();
+let r=document.getElementById('reponse');
+if(q==""){r.innerText="Écris d'abord ton problème dans la case en haut.";return;}
+r.innerText="Mukirania réfléchit...";
+setTimeout(()=>{
+if(sujet=="Vétérinaire"){
+if(q.includes("ne mange")||q.includes("vomit")||q.includes("diarrh")) r.innerText="🐾 Pour ton animal :\n\n1. Donne-lui beaucoup d'eau propre\n2. Ne lui donne pas de lait\n3. Laisse-le se reposer à l'ombre\n4. Si il ne mange toujours pas demain, va vite voir un vétérinaire à Goma.\n\nSi il a de la fièvre ou du sang, va tout de suite chez le vétérinaire, n'attends pas.";
+else r.innerText="🐾 Pour ton animal :\n\nDonne-lui de l'eau propre, garde-le au propre et à l'ombre. Observe-le bien. Si il est fatigué, ne mange pas, ou a du sang, va vite voir un vétérinaire à Goma.";
+}else if(sujet=="Santé"){
+if(q.includes("fièvre")||q.includes("fievre")||q.includes("palud")||q.includes("malaria")) r.innerText="❤️ Pour la fièvre :\n\n1. Bois beaucoup d'eau\n2. Repose-toi\n3. Prends un paracétamol si tu en as\n4. Dors sous moustiquaire\n\nSi fièvre plus de 2 jours, ou tu as très mal à la tête, va vite au centre de santé à Goma. Ça peut être le paludisme.";
+else r.innerText="❤️ Pour ta santé :\n\nBois beaucoup d'eau propre, mange bien, repose-toi. Lave tes mains avec du savon. Si tu as très mal, de la fièvre, ou du sang, va vite au centre de santé le plus proche à Goma.";
+}else{
+if(q.includes("mais")||q.includes("maïs")||q.includes("pomme")||q.includes("terre")) r.innerText="🌱 Pour ton champ :\n\n1. Prépare bien la terre avant de planter\n2. Ne plante pas trop serré\n3. Arrose le matin ou le soir, pas à midi\n4. Mets du fumier ou compost pour que la terre soit forte.";
+else r.innerText="🌱 Pour ton agriculture :\n\nPrépare bien ta terre, arrose le matin, et mets du compost. Ne brûle pas les champs. Si tes plantes meurent, regarde si c'est manque d'eau, insectes, ou terre fatiguée.";
+}
+},800);
+}
+</script>
 </body>
 </html>
